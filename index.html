@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>总览 · 拾贰数据后台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#view">跳到主要内容</a>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="侧边导航">
+      <div class="brand">
+        <div class="brand-mark">拾</div>
+        <div>
+          <div class="brand-name">拾贰</div>
+          <div class="brand-sub">TWELVE MART · DATA</div>
+        </div>
+      </div>
+      <nav class="nav-groups" id="navGroups" aria-label="主导航"></nav>
+      <div class="sidebar-foot">
+        <div class="kbd-hint"><kbd>Ctrl</kbd><kbd>K</kbd> 快速跳转</div>
+        <div class="sidebar-meta">V 1.1 · 示例数据</div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu-btn" data-action="mobile-menu" aria-label="打开导航" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </button>
+        <div class="crumb">
+          <span>拾贰 · 数据后台</span>
+          <span class="sep">/</span>
+          <span id="crumbGroup">经营</span>
+          <span class="sep">/</span>
+          <b id="crumb">总览</b>
+        </div>
+
+        <div class="topbar-right">
+          <span class="data-chip"><i></i>2026-12-03 09:40 快照</span>
+
+          <button class="search-trigger" data-action="palette" aria-label="打开快速搜索">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+            <span>搜索页面、订单、会员…</span>
+            <span class="kbd">Ctrl K</span>
+          </button>
+
+          <button class="icon-btn" data-action="refresh" title="刷新数据" aria-label="刷新数据">
+            <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"></path><path d="M20 4v7h-7"></path></svg>
+          </button>
+
+          <div class="pop-wrap">
+            <button class="icon-btn" data-action="demo-menu" title="状态与权限演示" aria-label="状态与权限演示">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9h18"></path><path d="M9 20V9"></path></svg>
+            </button>
+            <div class="popover" id="demoPop">
+              <div class="popover-label">状态 / STATE</div>
+              <button class="pop-item" data-action="demo" data-state="normal">正常数据 <span class="mono">LIVE</span></button>
+              <button class="pop-item" data-action="demo" data-state="loading">加载骨架屏 <span class="mono">LOAD</span></button>
+              <button class="pop-item" data-action="demo" data-state="empty">空状态 <span class="mono">EMPTY</span></button>
+              <button class="pop-item" data-action="demo" data-state="error">查询失败 <span class="mono">ERR</span></button>
+              <button class="pop-item" data-action="demo" data-state="denied">无权限 <span class="mono">403</span></button>
+            </div>
+          </div>
+
+          <button class="icon-btn" data-action="theme" title="切换深浅色" aria-label="切换深浅色">
+            <svg id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg>
+          </button>
+
+          <div class="user-chip">
+            <span class="avatar">林</span>
+            <span class="user-meta"><b>林一</b><span>HQ ADMIN</span></span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div class="nav-scrim" data-action="close-mobile-nav" aria-hidden="true"></div>
+
+  <div class="layer hidden" id="drawerRoot">
+    <div class="scrim" data-action="close-drawer"></div>
+    <aside class="drawer" id="drawerPanel" role="dialog" aria-modal="true" aria-label="详情抽屉" tabindex="-1"></aside>
+  </div>
+
+  <div class="layer center hidden" id="modalRoot">
+    <div class="scrim" data-action="close-modal"></div>
+    <div class="modal" id="modalPanel" role="dialog" aria-modal="true" aria-label="操作弹窗" tabindex="-1"></div>
+  </div>
+
+  <div class="layer center palette-layer hidden" id="paletteRoot">
+    <div class="scrim" data-action="close-palette"></div>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="快速跳转">
+      <div class="palette-input-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+        <input class="palette-input" id="paletteInput" placeholder="输入页面、订单号或会员名…" autocomplete="off" aria-label="搜索页面与快捷动作" />
+        <kbd>Esc</kbd>
+      </div>
+      <div class="palette-list" id="paletteList"></div>
+      <div class="palette-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+        <span><kbd>↵</kbd> 打开</span>
+        <span><kbd>?</kbd> 快捷键</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"><span class="t-dot"></span><span id="toastText"></span></div>
+  <div id="tip" role="tooltip"></div>
+
+  <script src="app-core.js"></script>
+  <script src="app-pages-a.js"></script>
+  <script src="app-pages-b.js"></script>
+  <script src="app-pages-c.js"></script>
+  <script src="app-pages-d.js"></script>
+  <script src="app-actions.js"></script>
+</body>
+</html>
