@@ -9,10 +9,14 @@ const API = {
   byName: {},
   user: null,
   serverTime: '',
-  loaded: false
+  loaded: false,
+  preview: false
 };
 
 async function apiRequest(path, options = {}) {
+  if (API.preview && String(options.method || 'GET').toUpperCase() !== 'GET') {
+    throw new Error('当前为静态只读预览，无法修改数据；完整后台请在本地运行 shier-admin-server/start.ps1');
+  }
   const opts = Object.assign({ credentials: 'same-origin', headers: {} }, options);
   if (opts.body !== undefined && typeof opts.body !== 'string') {
     opts.headers['Content-Type'] = 'application/json';
@@ -57,6 +61,28 @@ async function fetchMe() {
   const res = await apiRequest('/api/me');
   API.user = res.user;
   return res.user;
+}
+
+async function loadSnapshot() {
+  let res;
+  try {
+    res = await fetch('snapshot.json?t=' + Date.now());
+  } catch (e) {
+    throw new Error('无法加载静态数据快照');
+  }
+  if (!res.ok) throw new Error('无法加载静态数据快照');
+  const snap = await res.json();
+  API.preview = true;
+  API.keyMap = snap.key_map || {};
+  API.tables = snap.tables || [];
+  API.byName = {};
+  API.tables.forEach(t => { API.byName[String(t.name).toLowerCase()] = t; });
+  Object.keys(DB).forEach(k => { delete DB[k]; });
+  Object.assign(DB, snap.data || {});
+  API.serverTime = snap.server_time || '';
+  API.user = { name: '演示账号', role: '静态只读预览', username: 'preview' };
+  API.loaded = true;
+  return snap;
 }
 
 function keyOf(table) {

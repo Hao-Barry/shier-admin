@@ -74,6 +74,7 @@
     }
 
     (async function check() {
+      if (!isLocal) { location.replace('index.html'); return; }
       try {
         const res = await fetch('/api/me', { credentials: 'same-origin' });
         if (res.ok) { location.replace('index.html'); return; }

@@ -460,7 +460,13 @@ async function refresh() {
 
 function updateDataChip() {
   const chip = $('#dataChip');
-  if (chip) chip.textContent = (API.serverTime || '—') + ' 实时';
+  if (!chip) return;
+  if (API.preview) {
+    chip.innerHTML = '<i></i>静态快照 · 只读';
+    chip.title = '数据导出时间：' + (API.serverTime || '—');
+    return;
+  }
+  chip.textContent = (API.serverTime || '—') + ' 实时';
 }
 
 /* ---------- 主题 ---------- */
@@ -1156,9 +1162,26 @@ function applyUserChip(user) {
     updateDataChip();
     route();
   } catch (e) {
-    if (!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) {
-      location.href = 'login.html';
-      return;
+    const isLocal = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+    if (!isLocal) {
+      try {
+        await loadSnapshot();
+        applyUserChip(API.user);
+        updateDataChip();
+        route();
+        toast('静态只读预览：数据为导出快照，编辑请在本地后台进行');
+        return;
+      } catch (snapErr) {
+        if (view) {
+          view.innerHTML = `<div class="state-box">
+            <div class="state-ic danger">${icon('alert')}</div>
+            <h3>静态快照加载失败</h3>
+            <p>${attr(snapErr.message)}</p>
+            <div class="state-actions"><button class="btn primary" data-action="refresh">重新加载</button></div>
+          </div>`;
+        }
+        return;
+      }
     }
     if (view) {
       view.innerHTML = `<div class="state-box">

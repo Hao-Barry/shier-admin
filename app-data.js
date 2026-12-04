@@ -36,6 +36,7 @@ function colLabel(col) {
 }
 
 function dataPerms(table) {
+  if (API.preview) return { create: false, update: false, del: false };
   const t = String(table).toLowerCase();
   return {
     create: t !== 'auditlog',
@@ -141,6 +142,7 @@ function dataTableHtml() {
 }
 
 async function loadDataRows() {
+  if (API.preview) { loadPreviewRows(); return; }
   const seq = ++dataLoadSeq;
   state.data.loading = true;
   state.data.error = '';
@@ -159,6 +161,22 @@ async function loadDataRows() {
     state.data.loading = false;
     state.data.error = e.message;
   }
+  refreshDataRegion();
+}
+
+function loadPreviewRows() {
+  const meta = tableMeta(state.data.table);
+  const rows = (DB[keyOf(state.data.table)] || []).slice();
+  const q = state.data.q.trim().toLowerCase();
+  const textCols = meta ? meta.columns.filter(c => c.is_text).map(c => c.name) : [];
+  const filtered = q && textCols.length
+    ? rows.filter(r => textCols.some(c => String(r[c] === null || r[c] === undefined ? '' : r[c]).toLowerCase().includes(q)))
+    : rows;
+  const start = (state.data.page - 1) * state.data.pageSize;
+  state.data.rows = filtered.slice(start, start + state.data.pageSize);
+  state.data.total = filtered.length;
+  state.data.loading = false;
+  state.data.error = '';
   refreshDataRegion();
 }
 
