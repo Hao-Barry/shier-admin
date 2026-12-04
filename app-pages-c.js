@@ -72,6 +72,7 @@ function renderMembers() {
     '会员与积分',
     '会员档案、消费历史与积分时间线',
     `<button class="btn primary" data-action="redeem-open">积分兑换</button>
+     <button class="btn" data-action="data-new" data-table="Member">新增会员</button>
      <a class="btn" href="#/points">积分流水 ${icon('arrow')}</a>`
   ) + pageBody(`
     <div class="stat-strip">
@@ -426,7 +427,8 @@ function renderAnomalies() {
     return `<div class="acc-row">
       <div class="grow"><b>${s.store_name}</b> · ${p.product_name}<div class="mono">stock_quantity = 0 · replenish_threshold ${r.replenish_threshold}</div></div>
       ${tag('断货', 'bad', true)}
-      <button class="btn sm" data-action="open-inv" data-store="${r.store_id}" data-product="${r.product_id}">处理</button>
+      <button class="btn sm" data-action="open-inv" data-store="${r.store_id}" data-product="${r.product_id}">详情</button>
+      <button class="btn sm primary" data-action="treat-open" data-kind="stock" data-store="${r.store_id}" data-product="${r.product_id}">处理</button>
     </div>`;
   }).join('') : emptyState({ mini: true, title: '无断货库存', desc: '所有库存点 stock_quantity > 0。' });
 
@@ -436,7 +438,8 @@ function renderAnomalies() {
     return `<div class="acc-row">
       <div class="grow"><b>${s.store_name}</b> · ${p.product_name}<div class="mono">stock_quantity ${r.stock_quantity} ≤ replenish_threshold ${r.replenish_threshold} · 缺口 ${r.replenish_threshold - r.stock_quantity}</div></div>
       ${tag('低库存', 'warn', true)}
-      <button class="btn sm" data-action="open-inv" data-store="${r.store_id}" data-product="${r.product_id}">补货</button>
+      <button class="btn sm" data-action="open-inv" data-store="${r.store_id}" data-product="${r.product_id}">详情</button>
+      <button class="btn sm primary" data-action="treat-open" data-kind="stock" data-store="${r.store_id}" data-product="${r.product_id}">处理</button>
     </div>`;
   }).join('') : emptyState({ mini: true, title: '无低库存', desc: '所有库存点均高于补货阈值。' });
 
@@ -447,6 +450,7 @@ function renderAnomalies() {
         <div class="mono">total_amount ¥${money(o.total_amount)} ≠ Σ subtotal ¥${money(c.sum)} · 偏差 ¥${money(Math.abs(c.diff))}</div></div>
       ${tag('金额偏差', 'bad', true)}
       <button class="btn sm" data-action="open-order" data-id="${o.transaction_id}">查看订单</button>
+      <button class="btn sm primary" data-action="treat-open" data-kind="order_amount" data-id="${o.transaction_id}">处理</button>
     </div>`;
   }).join('') : emptyState({ mini: true, title: '订单金额全部一致', desc: '所有订单 total_amount 等于明细 subtotal 汇总。' });
 
@@ -457,6 +461,7 @@ function renderAnomalies() {
         <div class="mono">${c.state === 'bad' ? `total_points ${m.total_points} ≠ 最新 balance_after ${c.last.balance_after} · 偏差 ${c.diff}` : `total_points ${m.total_points} · PointsChangeLog 无记录`}</div></div>
       ${tag(c.state === 'bad' ? '余额不一致' : '无流水', 'warn', true)}
       <button class="btn sm" data-action="open-member" data-id="${m.member_id}">查看会员</button>
+      <button class="btn sm primary" data-action="treat-open" data-kind="points" data-id="${m.member_id}">处理</button>
     </div>`;
   }).join('') : emptyState({ mini: true, title: '会员积分全部一致', desc: '每位会员的 total_points 均等于最新 balance_after。' });
 
@@ -466,7 +471,8 @@ function renderAnomalies() {
       <div class="grow"><b>${storeOf(b.store_id).store_name}</b> · ${productOf(b.product_id).product_name}
         <div class="mono">${b.batch_no} · 到期 ${b.expiry_date} · 剩 ${days} 天 · 在库 ${b.quantity_on_hand}</div></div>
       ${batchTag(b)}
-      <button class="btn sm" data-action="open-batch" data-id="${b.batch_id}">处理</button>
+      <button class="btn sm" data-action="open-batch" data-id="${b.batch_id}">详情</button>
+      <button class="btn sm primary" data-action="treat-open" data-kind="expiry" data-id="${b.batch_id}">处理</button>
     </div>`;
   }).join('') : emptyState({ mini: true, title: '7 天内无到期批次', desc: '所有批次效期充足。' });
 
@@ -475,13 +481,15 @@ function renderAnomalies() {
       <div class="grow"><b>${storeOf(r.store_id).store_name}</b> · ${productOf(r.product_id).product_name}
         <div class="mono">库存 ${r.stock_quantity} ≠ 最新流水 ${r.ledger} · 差异 ${r.diff}</div></div>
       ${tag('账本差异', 'bad', true)}
-      <button class="btn sm" data-action="open-inv" data-store="${r.store_id}" data-product="${r.product_id}">查看</button>
+      <button class="btn sm" data-action="open-inv" data-store="${r.store_id}" data-product="${r.product_id}">详情</button>
+      <button class="btn sm primary" data-action="treat-open" data-kind="stock" data-store="${r.store_id}" data-product="${r.product_id}">盘点校正</button>
     </div>`),
     ...batchDiff.map(r => `<div class="acc-row">
       <div class="grow"><b>${storeOf(r.store_id).store_name}</b> · ${productOf(r.product_id).product_name}
         <div class="mono">库存 ${r.stock_quantity} ≠ 批次在库合计 ${r.batchTotal} · 差异 ${r.diff}</div></div>
       ${tag('批次差异', 'bad', true)}
-      <button class="btn sm" data-action="open-batch" data-id="${batchesOf(r.store_id, r.product_id)[0].batch_id}">查看批次</button>
+      <button class="btn sm" data-action="open-inv" data-store="${r.store_id}" data-product="${r.product_id}">详情</button>
+      <button class="btn sm primary" data-action="treat-open" data-kind="stock" data-store="${r.store_id}" data-product="${r.product_id}">处理</button>
     </div>`)
   ].join('') : emptyState({ mini: true, title: '账本与批次合计全部一致', desc: '30 个库存点的最新流水 stock_after 与批次合计均等于聚合库存。' });
 
@@ -492,6 +500,7 @@ function renderAnomalies() {
         <div class="mono">Σ Payment ¥${money(c.sum)} ≠ total_amount ¥${money(o.total_amount)} · 差异 ¥${money(Math.abs(c.diff))}</div></div>
       ${tag('支付差异', 'bad', true)}
       <button class="btn sm" data-action="open-order" data-id="${o.transaction_id}">查看订单</button>
+      <button class="btn sm primary" data-action="treat-open" data-kind="payment" data-id="${o.transaction_id}">处理</button>
     </div>`;
   }).join('') : emptyState({ mini: true, title: '支付金额全部一致', desc: '支付记录均已覆盖订单，一单多付金额校验全部通过。' });
 
@@ -502,6 +511,7 @@ function renderAnomalies() {
         <div class="mono">closing_cash ¥${money(sh.closing_cash)} − opening_cash ¥${money(sh.opening_cash)} − 现金收款 ¥${money(sum.cash)} = ¥${money(sum.diff)}</div></div>
       ${tag('现金差异', 'bad', true)}
       <button class="btn sm" data-action="open-shift" data-id="${sh.shift_id}">查看班次</button>
+      <button class="btn sm primary" data-action="treat-open" data-kind="shift" data-id="${sh.shift_id}">处理</button>
     </div>`;
   }).join('') : emptyState({ mini: true, title: '已结班次全部平账', desc: '4 个已交班 / 已对账班次的现金差异均为 ¥0.00；2 个班次仍在进行中。' });
 
@@ -512,6 +522,7 @@ function renderAnomalies() {
         <div class="mono">已收 ${prog.received} / ${prog.ordered} 件 · 收货率 ${prog.rate.toFixed(1)}% · 预计 ${po.expected_date}</div></div>
       ${tag('未收满', 'warn', true)}
       <button class="btn sm" data-action="open-purchase" data-id="${po.purchase_id}">查看订货单</button>
+      <button class="btn sm primary" data-action="treat-open" data-kind="purchase" data-id="${po.purchase_id}">处理</button>
     </div>`;
   }).join('') : emptyState({ mini: true, title: '订货单全部收货完成', desc: '没有待收货订货单。' });
 

@@ -579,6 +579,22 @@ function handleAction(el) {
     case 'data-add':
       dataFormModal('create', {});
       break;
+    case 'data-new':
+      state.data.table = el.dataset.table;
+      state.data.q = '';
+      state.data.page = 1;
+      state.data.rows = [];
+      dataFormModal('create', {});
+      break;
+    case 'treat-open':
+      treatOpen(el.dataset.kind, el.dataset);
+      break;
+    case 'treat-submit':
+      treatSubmit();
+      break;
+    case 'perm-toggle':
+      permToggle(el);
+      break;
     case 'data-edit':
       dataFormModal('update', state.data.rows[Number(el.dataset.index)]);
       break;
@@ -735,6 +751,181 @@ function handleAction(el) {
   }
 }
 
+/* ---------- 预警处理与业务操作 ---------- */
+
+const TREAT_METHODS = {
+  stock: [
+    ['restock', '到货补货', '将库存补到目标数量，同步写入批次与采购入库流水'],
+    ['count', '盘点校正', '按实盘数量校准库存、批次与账本'],
+    ['threshold', '调整补货阈值', '库存数量不变，仅修改该门店商品的预警阈值']
+  ],
+  expiry: [
+    ['waste', '报损下架', '扣减批次与门店库存，生成报损记录和库存流水'],
+    ['freeze', '冻结批次', '暂停该批次销售，保留库存以便复检'],
+    ['normal', '恢复正常', '确认误报后恢复批次正常状态']
+  ],
+  order_amount: [['fix', '按明细合计校准订单金额', '以销售明细小计合计修正订单商品金额与应收总额']],
+  points: [['fix', '按最新流水校准积分', '以最新积分流水余额修正会员积分；无流水时归零']],
+  payment: [
+    ['supplement', '补记差额收款', '补录缺少的支付流水，并同步订单实付金额'],
+    ['fix_overpayment', '校正多付流水', '从最新成功支付中冲减多付金额，保留校正审计记录']
+  ],
+  shift: [['reconcile', '确认对账并登记差异', '将班次置为已对账，差异说明写入审计日志']],
+  purchase: [
+    ['receive', '全部收货入库', '生成收货单与批次，增加库存和采购入库流水'],
+    ['cancel', '取消订货单', '不再收货，将订货单置为已取消']
+  ]
+};
+
+function treatOpen(kind, ds) {
+  const ctx = { kind, method: TREAT_METHODS[kind][0][0] };
+  if (kind === 'stock') {
+    const inv = invOf(ds.store, ds.product);
+    if (!inv) return toast('库存记录不存在');
+    Object.assign(ctx, { storeId: ds.store, productId: ds.product, inv,
+      title: '库存预警处理', summary: `${storeOf(ds.store).store_name} · ${productOf(ds.product).product_name} · 当前库存 ${inv.stock_quantity}，阈值 ${inv.replenish_threshold}` });
+  } else if (kind === 'expiry') {
+    const batch = batchOf(ds.id);
+    if (!batch) return toast('批次不存在');
+    Object.assign(ctx, { batchId: batch.batch_id, batch,
+      title: '效期批次处理', summary: `${storeOf(batch.store_id).store_name} · ${productOf(batch.product_id).product_name} · ${batch.batch_no} · 在库 ${batch.quantity_on_hand}` });
+  } else if (kind === 'order_amount' || kind === 'payment') {
+    const order = DB.orders.find(o => o.transaction_id === ds.id);
+    if (!order) return toast('订单不存在');
+    const isPay = kind === 'payment';
+    Object.assign(ctx, { transactionId: order.transaction_id, order,
+      title: isPay ? '支付差异处理' : '订单金额偏差处理',
+      summary: `${order.transaction_id} · 订单总额 ¥${money(order.total_amount)} · 明细合计 ¥${money(orderCheck(order).sum)} · 支付合计 ¥${money(paymentSumOf(order.transaction_id))}` });
+    if (isPay && paymentCheck(order).diff > 0) ctx.method = 'fix_overpayment';
+  } else if (kind === 'points') {
+    const member = memberOf(ds.id);
+    if (!member) return toast('会员不存在');
+    Object.assign(ctx, { memberId: member.member_id,
+      title: '会员积分校准', summary: `${member.name} · 当前积分 ${member.total_points} · ${memberCheck(member).state === 'none' ? '暂无积分流水' : '最新流水余额 ' + memberCheck(member).last.balance_after}` });
+  } else if (kind === 'shift') {
+    const shift = shiftOf(ds.id);
+    if (!shift) return toast('班次不存在');
+    Object.assign(ctx, { shiftId: shift.shift_id, title: '现金差异处理',
+      summary: `${shift.shift_no} · ${storeOf(shift.store_id).store_name} · 当前状态 ${shift.status}` });
+  } else if (kind === 'purchase') {
+    const po = purchaseOf(ds.id);
+    if (!po) return toast('订货单不存在');
+    const items = purchaseItemsOf(po.purchase_id);
+    Object.assign(ctx, { purchaseId: po.purchase_id, title: '待收货订货单处理',
+      summary: `${po.purchase_no} · ${storeOf(po.store_id).store_name} · ${items.length} 项商品 · 当前状态 ${po.status}` });
+  }
+  stateExtra.treat = ctx;
+  openModal(treatHtml(), 'wide');
+}
+
+function treatHtml() {
+  const ctx = stateExtra.treat;
+  const methods = TREAT_METHODS[ctx.kind];
+  return `
+    <h3>${attr(ctx.title)}</h3>
+    <p class="modal-sub">${attr(ctx.summary)}</p>
+    <div class="form-row full"><label for="treat-method">处理方式</label>
+      <select class="select" id="treat-method" data-treat-method>
+        ${methods.map(m => `<option value="${m[0]}" ${ctx.method === m[0] ? 'selected' : ''}>${m[1]}</option>`).join('')}
+      </select>
+    </div>
+    <div id="treat-fields">${treatFields()}</div>
+    <div class="modal-foot">
+      <button class="btn" data-action="close-modal">取消</button>
+      <button class="btn primary" data-action="treat-submit">确认执行</button>
+    </div>`;
+}
+
+function treatFields() {
+  const ctx = stateExtra.treat;
+  const method = ctx.method;
+  const meta = TREAT_METHODS[ctx.kind].find(m => m[0] === method);
+  let fields = '';
+  if (ctx.kind === 'stock' && (method === 'restock' || method === 'count')) {
+    const target = method === 'restock' ? Math.max(ctx.inv.replenish_threshold * 2, ctx.inv.stock_quantity + 1) : ctx.inv.stock_quantity;
+    fields = `<div class="form-row"><label for="treat-qty">${method === 'restock' ? '补货后目标库存' : '实盘库存数量'}</label><input class="input" id="treat-qty" type="number" min="0" step="1" value="${target}" /></div>
+      <div class="form-row"><label for="treat-note">处理说明</label><input class="input" id="treat-note" value="${method === 'restock' ? '预警补货入库' : '预警盘点校正'}" /></div>`;
+  } else if (ctx.kind === 'stock' && method === 'threshold') {
+    fields = `<div class="form-row"><label for="treat-threshold">新补货阈值</label><input class="input" id="treat-threshold" type="number" min="0" step="1" value="${ctx.inv.replenish_threshold}" /></div>`;
+  } else if (ctx.kind === 'expiry' && method === 'waste') {
+    fields = `<div class="form-row"><label for="treat-qty">报损数量（最多 ${ctx.batch.quantity_on_hand}）</label><input class="input" id="treat-qty" type="number" min="1" max="${ctx.batch.quantity_on_hand}" step="1" value="${ctx.batch.quantity_on_hand}" /></div>
+      <div class="form-row"><label for="treat-reason">报损原因</label><select class="select" id="treat-reason"><option>过期</option><option>破损</option><option>鲜食下架</option><option>其他</option></select></div>`;
+  } else if (ctx.kind === 'payment' && method === 'supplement') {
+    const diff = Number((ctx.order.total_amount - paymentSumOf(ctx.order.transaction_id)).toFixed(2));
+    fields = `<div class="form-row"><label for="treat-pay-method">支付方式</label><select class="select" id="treat-pay-method"><option>现金</option><option>微信</option><option>支付宝</option><option>银行卡</option><option>其他</option></select></div>
+      <div class="form-row"><label for="treat-amount">补记金额</label><input class="input" id="treat-amount" type="number" min="0.01" step="0.01" value="${Math.max(diff, 0)}" /></div>`;
+  } else if (method === 'reconcile' || method === 'cancel') {
+    fields = `<div class="form-row full"><label for="treat-note">处理说明</label><input class="input" id="treat-note" value="${method === 'reconcile' ? '已复核现金差异，确认对账' : '确认不再收货'}" /></div>`;
+  }
+  return `${fields ? `<div class="data-form">${fields}</div>` : ''}<div class="banner ${['cancel', 'waste'].includes(method) ? 'warn' : 'ok'}"><span>i</span><div>${attr(meta ? meta[2] : '')}。执行后自动刷新预警并保留审计记录。</div></div>`;
+}
+
+async function treatSubmit() {
+  const ctx = stateExtra.treat;
+  if (!ctx) return;
+  const btn = document.querySelector('[data-action="treat-submit"]');
+  if (btn) { btn.disabled = true; btn.textContent = '执行中…'; }
+  const value = id => { const input = document.getElementById(id); return input ? input.value : ''; };
+  try {
+    let path = `/api/actions/${ctx.method}`;
+    let body = {};
+    if (ctx.kind === 'stock') {
+      if (ctx.method === 'threshold') {
+        path = '/api/actions/set_threshold';
+        body = { store_id: ctx.storeId, product_id: ctx.productId, threshold: Number(value('treat-threshold')) };
+      } else {
+        path = '/api/inventory/adjust';
+        body = { store_id: ctx.storeId, product_id: ctx.productId, quantity: Number(value('treat-qty')),
+          reason: ctx.method === 'restock' ? '到货补货' : '盘点校正', note: value('treat-note') };
+      }
+    } else if (ctx.kind === 'expiry') {
+      if (ctx.method === 'waste') {
+        path = '/api/actions/waste_batch';
+        body = { batch_id: ctx.batchId, quantity: Number(value('treat-qty')), reason: value('treat-reason') };
+      } else {
+        path = '/api/actions/batch_status';
+        body = { batch_id: ctx.batchId, status: ctx.method === 'freeze' ? '已冻结' : '正常' };
+      }
+    } else if (ctx.kind === 'order_amount') {
+      path = '/api/actions/fix_order_amount'; body = { transaction_id: ctx.transactionId };
+    } else if (ctx.kind === 'points') {
+      path = '/api/actions/fix_points'; body = { member_id: ctx.memberId };
+    } else if (ctx.kind === 'payment') {
+      path = ctx.method === 'supplement' ? '/api/actions/supplement_payment' : '/api/actions/fix_overpayment';
+      body = { transaction_id: ctx.transactionId, method: value('treat-pay-method'), amount: Number(value('treat-amount')) };
+    } else if (ctx.kind === 'shift') {
+      path = '/api/actions/reconcile_shift'; body = { shift_id: ctx.shiftId, note: value('treat-note') };
+    } else if (ctx.kind === 'purchase') {
+      path = ctx.method === 'receive' ? '/api/actions/receive_purchase' : '/api/actions/cancel_purchase';
+      body = { purchase_id: ctx.purchaseId, note: value('treat-note') };
+    }
+    await apiRequest(path, { method: 'POST', body });
+    closeModal();
+    stateExtra.treat = null;
+    await bootstrapData();
+    render();
+    toast('处理已完成，库存/业务记录与审计日志已同步');
+  } catch (e) {
+    toast(e.message);
+    if (btn) { btn.disabled = false; btn.textContent = '确认执行'; }
+  }
+}
+
+async function permToggle(el) {
+  const body = { role_id: el.dataset.role, permission_id: el.dataset.permission };
+  const has = el.dataset.has === '1';
+  el.disabled = true;
+  try {
+    await apiRequest('/api/tables/RolePermission', { method: has ? 'DELETE' : 'POST', body });
+    await bootstrapData();
+    render();
+    toast(has ? '权限已撤销' : '权限已授予');
+  } catch (e) {
+    el.disabled = false;
+    toast(e.message);
+  }
+}
+
 function clearFilters() {
   if (state.view === 'orders') {
     state.orders.q = '';
@@ -802,6 +993,13 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('change', e => {
+  const treat = e.target.closest('[data-treat-method]');
+  if (treat && stateExtra.treat) {
+    stateExtra.treat.method = treat.value;
+    const fields = document.getElementById('treat-fields');
+    if (fields) fields.innerHTML = treatFields();
+    return;
+  }
   const el = e.target.closest('[data-filter]');
   if (!el) return;
   const f = el.dataset.filter;

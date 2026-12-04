@@ -100,7 +100,7 @@ function renderBatches() {
     '05 / 效期管理',
     '效期与批次',
     '按批次追踪效期，临期预警、过期锁定与批次库存校验',
-    ``
+    `<a class="btn primary" href="#/anomalies">处理临期 / 过期批次 ${icon('arrow')}</a>`
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">批次数</div><div class="val">${all.length}<small>个</small></div></div>
@@ -204,8 +204,8 @@ function batchDrawerHtml(id) {
       <div class="note">批次在库量应与库存流水及库存数量保持一致，差异会在此处提示。</div>
     </div>
     <div class="drawer-foot">
-      
-      <button class="btn primary" data-action="close-drawer">完成</button>
+      <button class="btn primary" data-action="treat-open" data-kind="expiry" data-id="${b.batch_id}">处理批次</button>
+      <button class="btn" data-action="close-drawer">完成</button>
     </div>`;
 }
 
@@ -407,7 +407,9 @@ function renderStockOps() {
     '06 / 库存作业',
     '库存作业',
     '库存流水、盘点、调拨与报损的作业记录',
-    ``
+    `<a class="btn primary" href="#/inventory">盘点 / 补货 ${icon('arrow')}</a>
+     <button class="btn" data-action="data-new" data-table="InventoryCount">新增盘点单</button>
+     <button class="btn" data-action="data-new" data-table="StockTransfer">新增调拨单</button>`
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">库存流水</div><div class="val">${all.length}<small>条</small></div></div>
@@ -523,7 +525,9 @@ function renderPurchase() {
     '07 / 供应链',
     '采购与收货',
     '从订货到配送、收货、批次入库的完整链路',
-    ``
+    `<button class="btn primary" data-action="data-new" data-table="PurchaseOrder">新增订货单</button>
+     <button class="btn" data-action="data-new" data-table="Supplier">新增供应商</button>
+     <a class="btn" href="#/anomalies">待收货处理 ${icon('arrow')}</a>`
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">供应商</div><div class="val">${DB.suppliers.length}<small>家</small></div></div>
@@ -631,8 +635,8 @@ function purchaseDrawerHtml(id) {
       <div class="note">订货单审批通过后状态变为「已下单」；收货完成写入批次与库存流水后变为「已收货」。</div>
     </div>
     <div class="drawer-foot">
-      
-      
+      ${['已收货', '已取消'].includes(po.status) ? '' : `<button class="btn primary" data-action="treat-open" data-kind="purchase" data-id="${po.purchase_id}">收货 / 取消订单</button>`}
+      <button class="btn" data-action="close-drawer">关闭</button>
     </div>`;
 }
 
@@ -784,7 +788,8 @@ function renderSettlement() {
     '09 / 收银对账',
     '收银对账',
     '班次现金对账、组合支付校验与退货处理',
-    ``
+    `<button class="btn primary" data-action="data-new" data-table="Shift">新增班次</button>
+     <a class="btn" href="#/anomalies">差异处理 ${icon('arrow')}</a>`
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">班次</div><div class="val">${DB.shifts.length}<small>个</small></div></div>
@@ -863,8 +868,8 @@ function shiftDrawerHtml(id) {
       <div class="note">现金差异 = closing_cash − opening_cash − 现金支付合计。非现金支付不进入现金对账，但需在 Payment 中校验总额。</div>
     </div>
     <div class="drawer-foot">
-      
-      <button class="btn primary" data-action="close-drawer">完成</button>
+      ${sh.status === '已对账' ? '<span class="muted">该班次已完成对账</span>' : `<button class="btn primary" data-action="treat-open" data-kind="shift" data-id="${sh.shift_id}">确认对账</button>`}
+      <button class="btn" data-action="close-drawer">完成</button>
     </div>`;
 }
 
@@ -932,7 +937,8 @@ function renderPromotions() {
     '12 / 营销中心',
     '促销与优惠券',
     '活动规则、优惠券模板与会员持券情况',
-    ``
+    `<button class="btn primary" data-action="data-new" data-table="Promotion">新增促销活动</button>
+     <button class="btn" data-action="data-new" data-table="Coupon">新增优惠券</button>`
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">生效活动</div><div class="val">${active.length}<small>个</small></div></div>
@@ -1030,7 +1036,7 @@ function systemRolesHtml() {
     ${card({
       cls: 'mt-16',
       title: '角色 × 权限矩阵',
-      sub: '✓ 表示已授权',
+      sub: '点击权限单元格即可授权或撤销，保存后写入审计日志',
       body: `
         <div class="table-wrap">
           <table class="table perm-table">
@@ -1040,7 +1046,7 @@ function systemRolesHtml() {
               <td>${tag(p.module, 'mute')}</td>
               ${DB.roles.map(r => {
                 const has = DB.rolePermissions.some(rp => rp.role_id === r.role_id && rp.permission_id === p.permission_id);
-                return `<td class="center">${has ? '<span class="perm-yes">✓</span>' : '<span class="perm-no">–</span>'}</td>`;
+                return `<td class="center"><button class="btn sm ghost" data-action="perm-toggle" data-role="${r.role_id}" data-permission="${p.permission_id}" data-has="${has ? 1 : 0}" title="点击${has ? '撤销' : '授权'}">${has ? '<span class="perm-yes">✓</span>' : '<span class="perm-no">–</span>'}</button></td>`;
               }).join('')}
             </tr>`).join('')}</tbody>
           </table>
@@ -1080,7 +1086,8 @@ function renderSystem() {
     '15 / 系统治理',
     '权限与审计',
     '角色权限矩阵、员工账号与关键操作审计',
-    ``
+    `<button class="btn primary" data-action="data-new" data-table="Employee">新增员工</button>
+     <button class="btn" data-action="data-new" data-table="Role">新增角色</button>`
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">员工</div><div class="val">${DB.employees.length}<small>人</small></div></div>

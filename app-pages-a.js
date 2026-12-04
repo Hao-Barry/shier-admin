@@ -379,7 +379,8 @@ function renderStores() {
     '02 / 门店网络',
     '门店管理',
     '门店基础信息、库存健康度与近 7 日销售表现',
-    `<a class="btn" href="#/analytics">门店对比分析 ${icon('arrow')}</a>`
+    `<button class="btn primary" data-action="data-new" data-table="Store">新增门店</button>
+     <a class="btn" href="#/analytics">门店对比分析 ${icon('arrow')}</a>`
   ) + pageBody(`
     <div class="store-grid">${cards}</div>
   `);
@@ -440,7 +441,8 @@ function renderProducts() {
     '03 / 商品目录',
     '商品管理',
     '商品目录与价格信息，支持搜索与品类筛选，点击行查看商品详情',
-    `<a class="btn" href="#/inventory">前往库存中心 ${icon('arrow')}</a>`
+    `<button class="btn primary" data-action="data-new" data-table="Product">新增商品</button>
+     <a class="btn" href="#/inventory">前往库存中心 ${icon('arrow')}</a>`
   ) + pageBody(`
     <div class="filter-bar">
       <label class="field">${icon('search')}<input class="input" data-filter="products-q" value="${attr(state.products.q)}" placeholder="搜索商品名称或 product_id" /></label>

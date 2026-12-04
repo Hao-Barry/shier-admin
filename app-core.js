@@ -253,7 +253,10 @@ function mismatchOrders() {
 }
 
 function pointsIssues() {
-  return DB.members.filter(m => memberCheck(m).state !== 'ok');
+  return DB.members.filter(m => {
+    const check = memberCheck(m);
+    return check.state === 'bad' || (check.state === 'none' && m.total_points !== 0);
+  });
 }
 
 function anomalyTotal() {
