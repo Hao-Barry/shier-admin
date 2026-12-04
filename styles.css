@@ -1952,3 +1952,33 @@ kbd {
   .perm-table { min-width: 760px; }
 }
 
+
+/* =========================================================
+   数据管理（真实 CRUD）
+   ========================================================= */
+.modal.wide { width: min(780px, 94vw); }
+
+.data-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+.data-form .form-row { margin-bottom: 10px; }
+.data-form .form-row.full { grid-column: 1 / -1; }
+.data-form textarea.input {
+  min-height: 54px;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.field-hint { font-size: 10px; color: var(--ink-3); margin-top: 3px; }
+
+.data-table { min-width: 880px; }
+.data-table td {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.data-table td .muted { margin-left: 4px; }

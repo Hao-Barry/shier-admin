@@ -123,14 +123,20 @@ function closeDrawer() {
   setTimeout(() => { if (!drawerRoot.classList.contains('open')) drawerPanel.innerHTML = ''; }, 260);
 }
 
-function openModal(html) {
+function openModal(html, variant = '') {
+  modalPanel.className = 'modal' + (variant ? ' ' + variant : '');
   modalPanel.innerHTML = html;
   openLayer(modalRoot);
 }
 
 function closeModal() {
   closeLayer(modalRoot);
-  setTimeout(() => { if (!modalRoot.classList.contains('open')) modalPanel.innerHTML = ''; }, 260);
+  setTimeout(() => {
+    if (!modalRoot.classList.contains('open')) {
+      modalPanel.innerHTML = '';
+      modalPanel.className = 'modal';
+    }
+  }, 260);
 }
 
 function toast(msg) {
@@ -165,7 +171,7 @@ function adjustModal(storeId, productId) {
       <input class="input" id="adjustQty" type="number" min="0" step="1" value="${row.stock_quantity}" autocomplete="off" />
     </div>
     <div class="form-row">
-      <label for="adjustReason">调整原因（仅界面演示，不入库）</label>
+      <label for="adjustReason">调整原因</label>
       <select class="select" id="adjustReason">
         <option>到货补货</option>
         <option>盘点校正</option>
@@ -173,7 +179,7 @@ function adjustModal(storeId, productId) {
       </select>
     </div>
     <div class="note">
-      <b>账本联动：</b>确认后将覆盖 Inventory.stock_quantity，并自动写入一条 <b>InventoryTransaction</b>（变动量、变动后库存、原因、操作人），保证可追溯。操作角色：总部管理员（演示）。
+      <b>账本联动：</b>确认后将更新库存数量，并同步写入一条库存流水（变动量、变动后库存、原因、操作人）与审计日志，保证可追溯。
     </div>
     <div class="modal-foot">
       <button class="btn" data-action="close-modal">取消</button>
@@ -196,7 +202,7 @@ function adjustConfirm(storeId, productId) {
 
   openModal(`
     <h3>确认调整库存</h3>
-    <p class="modal-sub">二次确认 · 改动将立即生效（演示环境）</p>
+    <p class="modal-sub">二次确认 · 改动立即生效</p>
     <div class="kv-list">
       <div class="kv"><span>门店</span><b>${s.store_name} · ${s.store_id}</b></div>
       <div class="kv"><span>商品</span><b>${p.product_name} · ${p.product_id}</b></div>
@@ -204,14 +210,14 @@ function adjustConfirm(storeId, productId) {
       <div class="kv"><span>调整为</span><b>${qty}</b></div>
       <div class="kv"><span>调整原因</span><b>${stateExtra.adjust.reason}</b></div>
     </div>
-    <div class="banner warn"><span>!</span><div>确认后将同步写入 InventoryTransaction 与 AuditLog，库存变动可回放、可审计。</div></div>
+    <div class="banner warn"><span>!</span><div>确认后将同步写入库存流水与审计日志，库存变动可回放、可审计。</div></div>
     <div class="modal-foot">
       <button class="btn" data-action="adjust-back" data-store="${storeId}" data-product="${productId}">返回修改</button>
       <button class="btn primary" data-action="adjust-apply">确认调整</button>
     </div>`);
 }
 
-function applyAdjust() {
+async function applyAdjust() {
   if (!stateExtra.adjust) return;
   const { store, product, qty, reason } = stateExtra.adjust;
   const row = invOf(store, product);
@@ -220,41 +226,69 @@ function applyAdjust() {
     toast('库存数量未变化');
     return;
   }
-  const before = row.stock_quantity;
-  row.stock_quantity = qty;
-  const typeMap = { '到货补货': '采购入库', '盘点校正': '盘点调整', '损耗报损': '报损' };
-  const movementId = Math.max(...DB.inventoryTransactions.map(t => t.movement_id), 0) + 1;
-  DB.inventoryTransactions.push({
-    movement_id: movementId,
-    store_id: store,
-    product_id: product,
-    batch_id: null,
-    change_type: typeMap[reason] || '盘点调整',
-    quantity_change: qty - before,
-    stock_after: qty,
-    reference_type: 'Manual',
-    reference_id: 'ADJ-' + movementId,
-    operator_id: 'E001',
-    remark: reason + '（演示调整）',
-    created_at: TODAY + ' 10:05:00'
-  });
-  DB.auditLogs.push({
-    audit_id: Math.max(...DB.auditLogs.map(a => a.audit_id), 0) + 1,
-    employee_id: 'E001',
-    action: 'STOCK_ADJUST',
-    entity_type: 'Inventory',
-    entity_id: store + '-' + product,
-    before_json: `{"stock_quantity":${before}}`,
-    after_json: `{"stock_quantity":${qty}}`,
-    ip: '10.0.0.8',
-    created_at: TODAY + ' 10:05:00'
-  });
-  stateExtra.adjust = null;
-  closeModal();
-  closeDrawer();
-  toast(`库存已更新为 ${qty} 件 · 已写入流水 #${movementId}`);
-  saveDB();
-  render();
+  const btn = document.querySelector('[data-action="adjust-apply"]');
+  if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
+  try {
+    const res = await apiRequest('/api/inventory/adjust', {
+      method: 'POST',
+      body: { store_id: store, product_id: product, quantity: qty, reason }
+    });
+    stateExtra.adjust = null;
+    closeModal();
+    closeDrawer();
+    await bootstrapData();
+    toast(`库存已更新为 ${res.stock_quantity} 件 · 已写入流水 #${res.movement_id}`);
+    render();
+  } catch (e) {
+    toast(e.message);
+    if (btn) { btn.disabled = false; btn.textContent = '确认调整'; }
+  }
+}
+
+/* ---------- 积分兑换 ---------- */
+
+function redeemModal() {
+  const options = DB.members.map(m =>
+    `<option value="${m.member_id}">${m.name} · ${m.member_id} · 可用积分 ${m.total_points}</option>`).join('');
+  openModal(`
+    <h3>积分兑换</h3>
+    <p class="modal-sub">兑换后同步扣减会员积分并写入积分流水</p>
+    <div class="form-row">
+      <label for="redeemMember">会员</label>
+      <select class="select" id="redeemMember">${options}</select>
+    </div>
+    <div class="form-row">
+      <label for="redeemPoints">兑换积分</label>
+      <input class="input" id="redeemPoints" type="number" min="1" step="1" value="100" />
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-action="close-modal">取消</button>
+      <button class="btn primary" data-action="redeem-apply">确认兑换</button>
+    </div>`);
+}
+
+async function redeemApply() {
+  const memberId = $('#redeemMember') ? $('#redeemMember').value : '';
+  const points = Number($('#redeemPoints') ? $('#redeemPoints').value : 0);
+  if (!memberId || !Number.isInteger(points) || points <= 0) {
+    toast('请输入大于 0 的整数积分');
+    return;
+  }
+  const btn = document.querySelector('[data-action="redeem-apply"]');
+  if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
+  try {
+    const res = await apiRequest('/api/member/redeem-points', {
+      method: 'POST',
+      body: { member_id: memberId, points }
+    });
+    closeModal();
+    await bootstrapData();
+    toast(`兑换成功 · 剩余积分 ${res.total_points}`);
+    render();
+  } catch (e) {
+    toast(e.message);
+    if (btn) { btn.disabled = false; btn.textContent = '确认兑换'; }
+  }
 }
 
 /* ---------- 命令面板 ---------- */
@@ -387,6 +421,7 @@ function route() {
   setMobileNav(false, false);
   const id = (location.hash || '#/dashboard').replace('#/', '').split('?')[0];
   state.view = PAGES[id] ? id : 'dashboard';
+  if (state.view === 'data') state.data.loaded = false;
   render();
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
@@ -402,18 +437,30 @@ function navigate(page) {
 
 /* ---------- 刷新 ---------- */
 
-function refresh() {
+async function refresh() {
   if (state.refreshing) return;
   state.demo = 'normal';
   state.refreshing = true;
   render();
-  setTimeout(() => {
+  try {
+    await bootstrapData();
+    if (state.view === 'data') await loadDataRows();
     state.refreshing = false;
     state.pulse = true;
     render();
     state.pulse = false;
-    toast('快照已刷新 · 2026-12-03 09:40');
-  }, 650);
+    updateDataChip();
+    toast('数据已刷新 · ' + (API.serverTime || ''));
+  } catch (e) {
+    state.refreshing = false;
+    render();
+    toast(e.message);
+  }
+}
+
+function updateDataChip() {
+  const chip = $('#dataChip');
+  if (chip) chip.textContent = (API.serverTime || '—') + ' 实时';
 }
 
 /* ---------- 主题 ---------- */
@@ -494,21 +541,8 @@ function handleAction(el) {
     case 'theme':
       toggleTheme();
       break;
-    case 'demo-menu': {
-      const pop = $('#demoPop');
-      if (pop) pop.classList.toggle('show');
-      break;
-    }
-    case 'demo': {
-      const pop = $('#demoPop');
-      if (pop) pop.classList.remove('show');
-      state.demo = el.dataset.state || 'normal';
-      render();
-      break;
-    }
-    case 'demo-reset':
-      resetDB();
-      location.reload();
+    case 'logout':
+      apiRequest('/api/logout', { method: 'POST' }).then(() => { location.href = 'login.html'; }).catch(() => { location.href = 'login.html'; });
       break;
     case 'refresh':
       refresh();
@@ -541,8 +575,26 @@ function handleAction(el) {
     case 'open-shift':
       openShift(el.dataset.id);
       break;
-    case 'demo-toast':
-      toast(el.dataset.msg || '演示操作已完成');
+
+    case 'data-add':
+      dataFormModal('create', {});
+      break;
+    case 'data-edit':
+      dataFormModal('update', state.data.rows[Number(el.dataset.index)]);
+      break;
+    case 'data-delete':
+      stateExtra.dataForm = { mode: 'delete', table: state.data.table, row: state.data.rows[Number(el.dataset.index)] };
+      dataDeleteModal();
+      break;
+    case 'data-delete-confirm':
+      dataDeleteConfirm();
+      break;
+    case 'data-save':
+      dataSave();
+      break;
+    case 'data-page':
+      state.data.page = Number(el.dataset.page);
+      loadDataRows();
       break;
 
     case 'adjust-open':
@@ -556,6 +608,12 @@ function handleAction(el) {
       break;
     case 'adjust-apply':
       applyAdjust();
+      break;
+    case 'redeem-open':
+      redeemModal();
+      break;
+    case 'redeem-apply':
+      redeemApply();
       break;
 
     case 'jump-inv':
@@ -733,6 +791,14 @@ document.addEventListener('input', e => {
   if (f === 'orders-q') { state.orders.q = el.value; state.orders.page = 1; syncOrders(); }
   else if (f === 'members-q') { state.members.q = el.value; syncMembers(); }
   else if (f === 'products-q') { state.products.q = el.value; updateProductsList(); }
+  else if (f === 'data-q') {
+    clearTimeout(stateExtra.dataTimer);
+    stateExtra.dataTimer = setTimeout(() => {
+      state.data.q = el.value;
+      state.data.page = 1;
+      loadDataRows();
+    }, 300);
+  }
 });
 
 document.addEventListener('change', e => {
@@ -750,6 +816,16 @@ document.addEventListener('change', e => {
   else if (f === 'settlement-store') { state.settlement.store = el.value; render(); }
   else if (f === 'points-member') { state.points.member = el.value; syncPoints(); }
   else if (f === 'points-type') { state.points.type = el.value; syncPoints(); }
+  else if (f === 'data-table') {
+    state.data.table = el.value;
+    state.data.q = '';
+    state.data.page = 1;
+    state.data.rows = [];
+    state.data.total = 0;
+    state.data.loaded = true;
+    render();
+    loadDataRows();
+  }
 });
 
 document.addEventListener('keydown', e => {
@@ -858,7 +934,14 @@ window.addEventListener('hashchange', route);
 
 /* ---------- 初始化 ---------- */
 
-(function init() {
+function applyUserChip(user) {
+  const chip = document.querySelector('.user-chip');
+  if (!chip) return;
+  const name = user.name || user.username || '员工';
+  chip.innerHTML = `<span class="avatar">${attr(String(name).slice(0, 1))}</span><span class="user-meta"><b>${attr(name)}</b><span>${attr(user.role || user.username || '')}</span></span>`;
+}
+
+(async function init() {
   try {
     const saved = localStorage.getItem('shier-theme');
     if (saved === 'dark' || saved === 'light') state.theme = saved;
@@ -866,8 +949,26 @@ window.addEventListener('hashchange', route);
   document.documentElement.dataset.theme = state.theme;
   applyThemeIcon();
 
-  // 先恢复 DB 快照（若有），再渲染视图，保证所有页面用的是同一份数据
-  loadDB();
-
-  route();
+  const view = $('#view');
+  if (view) view.innerHTML = skeletonHtml();
+  try {
+    const user = await fetchMe();
+    applyUserChip(user);
+    await bootstrapData();
+    updateDataChip();
+    route();
+  } catch (e) {
+    if (!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) {
+      location.href = 'login.html';
+      return;
+    }
+    if (view) {
+      view.innerHTML = `<div class="state-box">
+        <div class="state-ic danger">${icon('alert')}</div>
+        <h3>后台数据加载失败</h3>
+        <p>${attr(e.message)}</p>
+        <div class="state-actions"><button class="btn primary" data-action="refresh">重新加载</button></div>
+      </div>`;
+    }
+  }
 })();

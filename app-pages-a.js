@@ -288,7 +288,7 @@ function renderDashboard() {
   return head(
     '01 / 运营驾驶舱',
     '总览驾驶舱',
-    '数据截至 2026-12-03 09:40 · 示例数据：3 家门店 / 10 个商品 / 6 笔订单 / 30 个库存点 / 44 条库存流水 / 5 个效期批次',
+    `实时经营数据：${DB.stores.length} 家门店 / ${DB.products.length} 个商品 / ${DB.orders.length} 笔订单 / ${DB.inventory.length} 个库存点`,
     `<a class="btn" href="#/analytics">数据分析 ${icon('arrow')}</a>
      <a class="btn" href="#/anomalies">异常中心 ${tag(anomalyTotal() + ' 项', 'bad')}</a>`
   ) + pageBody(`
@@ -298,7 +298,7 @@ function renderDashboard() {
       ${card({
         cls: 'span-7',
         title: '近 7 日销售额',
-        sub: 'SalesOrder.total_amount · 按 transaction_time 汇总',
+        sub: '按时间汇总的订单金额',
         head: `<div class="legend"><span class="legend-item"><i style="background:var(--brand-2)"></i>日销售额</span></div>`,
         body: `<div class="chart-wrap">${areaChart(salesTrend, dayLabels)}</div>
                <div class="note">今日 ${money(tSales)}，较昨日下降 64.2%；峰值出现在 12-02（¥${money(ySales)}）。样例数据共 6 笔订单。</div>`
@@ -306,20 +306,20 @@ function renderDashboard() {
       ${card({
         cls: 'span-5',
         title: '门店销售排行',
-        sub: 'GROUP BY SalesOrder.store_id · 近 7 日',
+        sub: '按门店汇总 · 近 7 日',
         body: storeRows
       })}
 
       ${card({
         cls: 'span-5',
         title: '商品销售 TOP 5',
-        sub: 'SalesDetail.subtotal / quantity · 近 7 日',
+        sub: '按件均价 · 近 7 日',
         body: productRows
       })}
       ${card({
         cls: 'span-4',
         title: '积分变动趋势',
-        sub: 'PointsChangeLog.change_points · 近 7 日净变动',
+        sub: '积分净变动 · 近 7 日',
         head: `<span class="tag info">今日 +${pointsToday}</span>`,
         body: `<div class="chart-wrap">${divergingBars(pointsSeries, dayLabels)}</div>
                <div class="note">12-02 净变动 +65（王磊 +45、李娜 -30、陈静 +50）；12-03 净变动 +34。</div>`
@@ -378,13 +378,11 @@ function renderStores() {
   return head(
     '02 / 门店网络',
     '门店管理',
-    'Store · 3 家门店 · 展示地址、电话、库存健康摘要与近 7 日销售摘要',
+    '门店基础信息、库存健康度与近 7 日销售表现',
     `<a class="btn" href="#/analytics">门店对比分析 ${icon('arrow')}</a>`
   ) + pageBody(`
     <div class="store-grid">${cards}</div>
-    <div class="note" style="margin-top:18px">
-      <b>字段口径：</b>门店信息来自 Store（store_id / store_name / address / phone）；店长由 Employee.role_id = STORE_MANAGER 且 store_id 匹配派生；库存摘要来自 Inventory；销售摘要来自 SalesOrder。营业时间由 StoreHours 预留（当前种子无记录）。
-    </div>`);
+  `);
 }
 
 /* ---------- 商品管理 ---------- */
@@ -427,7 +425,7 @@ function productsListHtml() {
     <div class="table-wrap">
       <table class="table">
         <thead><tr>
-          <th>product_id</th><th>product_name</th><th>category</th><th class="right">unit_price</th>
+          <th>商品ID</th><th>商品名称</th><th>品类</th><th class="right">售价</th>
           <th class="right">总库存</th><th>库存状态</th><th class="right">近 7 日销量</th><th class="right">近 7 日销售额</th><th></th>
         </tr></thead>
         <tbody>${rows}</tbody>
@@ -441,7 +439,7 @@ function renderProducts() {
   return head(
     '03 / 商品目录',
     '商品管理',
-    'Product · 10 个商品 · 支持按名称 / ID 搜索、按品类筛选，点击任意行进入商品 360',
+    '商品目录与价格信息，支持搜索与品类筛选，点击行查看商品详情',
     `<a class="btn" href="#/inventory">前往库存中心 ${icon('arrow')}</a>`
   ) + pageBody(`
     <div class="filter-bar">
@@ -453,7 +451,7 @@ function renderProducts() {
       <span class="filter-spacer"></span>
       <span class="result-count" id="products-count">${productFiltered().length} / ${DB.products.length} 个商品</span>
     </div>
-    ${card({ title: '商品列表', sub: 'unit_price 为 DECIMAL(10,2) · 总库存与销量为前端汇总值', body: `<div id="products-list">${productsListHtml()}</div>` })}
+    ${card({ title: '商品列表', sub: '售价保留两位小数 · 总库存与销量为汇总值', body: `<div id="products-list">${productsListHtml()}</div>` })}
   `);
 }
 
@@ -541,7 +539,7 @@ function lowStockTableHtml() {
     <div class="table-wrap">
       <table class="table">
         <thead><tr>
-          <th>Store</th><th>Product</th><th class="right">stock_quantity</th><th class="right">replenish_threshold</th>
+          <th>门店</th><th>商品</th><th class="right">库存数量</th><th class="right">补货阈值</th>
           <th class="right">缺口</th><th>状态</th><th class="right">建议补货量 <span class="muted">*</span></th><th></th>
         </tr></thead>
         <tbody>${list}</tbody>
@@ -564,7 +562,7 @@ function renderInventory() {
   return head(
     '04 / 库存网络',
     '库存中心',
-    'Inventory · 门店 × 商品矩阵 · 低库存判断 stock_quantity ≤ replenish_threshold · 断货 stock_quantity = 0',
+    '门店与商品的库存矩阵，低于补货阈值预警，库存为 0 标记断货',
     `<button class="btn" data-action="refresh">刷新快照 ${icon('refresh')}</button>`
   ) + pageBody(`
     <div class="stat-strip">
@@ -593,7 +591,7 @@ function renderInventory() {
 
     ${card({
       title: '门店 × 商品库存矩阵',
-      sub: 'Inventory.store_id / product_id / stock_quantity · 颜色深浅表示库存相对阈值的充裕度',
+      sub: '颜色深浅表示库存相对阈值的充裕度',
       head: `<div class="hm-legend">
         <span class="legend-item"><i style="background:color-mix(in srgb,var(--brand-2) 20%,transparent)"></i>充裕</span>
         <span class="legend-item"><i style="background:color-mix(in srgb,var(--warn) 16%,transparent);border-color:color-mix(in srgb,var(--warn) 40%,transparent)"></i>低库存</span>

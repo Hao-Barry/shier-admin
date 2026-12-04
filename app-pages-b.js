@@ -63,7 +63,7 @@ function ordersTableHtml() {
     <div class="table-wrap">
       <table class="table">
         <thead><tr>
-          <th>transaction_id</th><th>门店 / Store</th><th>会员 / Member</th>
+          <th>订单号</th><th>门店</th><th>会员</th>
           <th><button class="th-sort" data-action="sort" data-key="transaction_time">transaction_time ${sortArrow('transaction_time')}</button></th>
           <th class="right">明细</th>
           <th class="right"><button class="th-sort" data-action="sort" data-key="total_amount">total_amount ${sortArrow('total_amount')}</button></th>
@@ -92,7 +92,7 @@ function renderOrders() {
   return head(
     '08 / 交易明细',
     '销售订单',
-    'SalesOrder · 6 笔订单 / 12 条明细 · 每笔订单必须关联会员（member_id NOT NULL）',
+    '销售订单与明细，支持关键字搜索、门店与会员筛选',
     `<button class="btn" data-action="refresh">刷新快照 ${icon('refresh')}</button>`
   ) + pageBody(`
     <div class="stat-strip">
@@ -120,7 +120,7 @@ function renderOrders() {
       <span class="result-count" id="orders-count">${ordersFiltered().length} / ${DB.orders.length} 笔</span>
     </div>
 
-    ${card({ title: '订单列表', sub: 'total_amount 为派生冗余字段 · 与 Σ SalesDetail.subtotal 比对', body: `<div id="orders-list">${ordersTableHtml()}</div>` })}
+    ${card({ title: '订单列表', sub: '订单金额与明细小计汇总比对', body: `<div id="orders-list">${ordersTableHtml()}</div>` })}
   `);
 }
 
@@ -185,10 +185,10 @@ function orderDrawerHtml(tx) {
         </div>
       </div>
 
-      <h3 class="sec-title">销售明细 <span class="mono">SalesDetail · ${ds.length} 行</span></h3>
+      <h3 class="sec-title">销售明细 <span class="mono">${ds.length} 行</span></h3>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>detail_id</th><th>商品</th><th class="right">quantity</th><th class="right">deal_price</th><th class="right">subtotal</th><th></th></tr></thead>
+          <thead><tr><th>明细号</th><th>商品</th><th class="right">数量</th><th class="right">成交价</th><th class="right">小计</th><th></th></tr></thead>
           <tbody>${detailRows}</tbody>
         </table>
       </div>
@@ -196,12 +196,10 @@ function orderDrawerHtml(tx) {
       <div class="sum-row"><span>明细汇总 Σ subtotal</span><b>¥${money(c.sum)}</b></div>
       <div class="sum-row total"><span>订单总额 total_amount</span><b>¥${money(o.total_amount)}</b></div>
 
-      <h3 class="sec-title">关联积分变动 <span class="mono">PointsChangeLog.transaction_id</span></h3>
+      <h3 class="sec-title">关联积分变动</h3>
       ${pointRows}
 
-      <div class="note">
-        <b>数据口径：</b>SalesOrder.member_id 为 NOT NULL，当前结构不支持匿名订单；如需支持，请参考「建议扩展」章节。
-      </div>
+
     </div>
     <div class="drawer-foot">
       <button class="btn" data-action="open-member" data-id="${m.member_id}">会员 360</button>
@@ -220,7 +218,7 @@ function memberDrawerHtml(id) {
     ? `<div class="banner ok"><span>✓</span><div><b>积分一致性校验通过</b><br/>total_points ${m.total_points} ＝ 最新 balance_after ${check.last.balance_after}</div></div>`
     : check.state === 'bad'
       ? `<div class="banner bad"><span>!</span><div><b>积分一致性异常</b><br/>total_points ${m.total_points} ≠ 最新 balance_after ${check.last ? check.last.balance_after : '—'}，偏差 ${check.diff}</div></div>`
-      : `<div class="banner warn"><span>!</span><div><b>无积分流水，无法核验</b><br/>Member.total_points = ${m.total_points}，但 PointsChangeLog 中没有该会员的记录。</div></div>`;
+      : `<div class="banner warn"><span>!</span><div><b>无积分流水，无法核验</b><br/>会员积分为 ${m.total_points}，但没有任何积分流水记录。</div></div>`;
 
   const orderRows = orders.length ? orders.map(o => {
     const s = storeOf(o.store_id);
@@ -231,7 +229,7 @@ function memberDrawerHtml(id) {
         <td class="num">${o.transaction_time}</td>
         <td class="num right">¥${money(o.total_amount)}</td>
       </tr>`;
-  }).join('') : `<tr><td colspan="4">${emptyState({ mini: true, title: '暂无订单', desc: '该会员还没有 SalesOrder 记录。' })}</td></tr>`;
+  }).join('') : `<tr><td colspan="4">${emptyState({ mini: true, title: '暂无订单', desc: '该会员还没有订单记录。' })}</td></tr>`;
 
   const timeline = logs.length ? `
     <div class="timeline compact">
@@ -245,7 +243,7 @@ function memberDrawerHtml(id) {
             <div class="tl-meta">${p.change_time} · 变动后余额 <b>${p.balance_after}</b>${p.transaction_id ? ` · 关联 ${p.transaction_id}` : ' · 无关联交易'}</div>
           </div>`).join('')}
       </div>
-    </div>` : emptyState({ mini: true, title: '暂无积分流水', desc: 'PointsChangeLog 中没有该会员的记录，积分余额无法追溯。' });
+    </div>` : emptyState({ mini: true, title: '暂无积分流水', desc: '该会员没有积分流水记录，积分余额无法追溯。' });
 
   return `
     <div class="drawer-head">
@@ -271,10 +269,10 @@ function memberDrawerHtml(id) {
 
       ${banner}
 
-      <h3 class="sec-title">订单历史 <span class="mono">SalesOrder.member_id = ${m.member_id}</span></h3>
+      <h3 class="sec-title">订单历史</h3>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>transaction_id</th><th>门店</th><th>transaction_time</th><th class="right">total_amount</th></tr></thead>
+          <thead><tr><th>订单号</th><th>门店</th><th>交易时间</th><th class="right">订单金额</th></tr></thead>
           <tbody>${orderRows}</tbody>
         </table>
       </div>
@@ -380,10 +378,10 @@ function productDrawerHtml(id) {
         <div>全部门店合计库存 <b>${totalStock}</b> 件，其中 <b>${inv.filter(r => invStatus(r) !== 'healthy').length}</b> 个门店处于低库存或断货状态。</div>
       </div>
 
-      <h3 class="sec-title">各门店库存分布 <span class="mono">Inventory · 数字为 stock / threshold</span></h3>
+      <h3 class="sec-title">各门店库存分布 <span class="mono">数字为库存 / 阈值</span></h3>
       ${stockRows}
 
-      <h3 class="sec-title">近 7 日销量趋势 <span class="mono">SalesDetail.quantity / subtotal</span></h3>
+      <h3 class="sec-title">近 7 日销量趋势</h3>
       <div class="product-trends">
         <div class="trend-card">
           <div class="trend-card-head"><span>销售数量</span><b>${sales.qty} 件</b></div>
@@ -394,12 +392,12 @@ function productDrawerHtml(id) {
           ${productTrendBars(daily.map(row => row.amount), daily.map(row => row.label), 'amount')}
         </div>
       </div>
-      <div class="trend-caption">按 SalesOrder.transaction_time 逐日汇总；无销售日期保留为 0。</div>
+      <div class="trend-caption">按交易时间逐日汇总；无销售日期保留为 0。</div>
 
-      <h3 class="sec-title">关联订单 <span class="mono">SalesDetail → SalesOrder</span></h3>
+      <h3 class="sec-title">关联订单</h3>
       ${orderRows}
 
-      <div class="note">条码、品牌、规格、成本价、保质期与温层来自 Product 扩展字段；主供应商来自 ProductSupplier.is_primary。近期销量按 SalesDetail 逐日汇总，无销售日期保留为 0。</div>
+      <div class="note">条码、品牌、规格、成本价、保质期与温层来自商品档案；主供应商来自供应商关联。近期销量按销售明细逐日汇总，无销售日期保留为 0。</div>
     </div>
     <div class="drawer-foot">
       <button class="btn" data-action="go-inv-product" data-id="${p.product_id}">在库存矩阵中查看</button>
@@ -455,12 +453,12 @@ function inventoryDrawerHtml(storeId, productId) {
             : `库存高于补货阈值（${row.stock_quantity} > ${row.replenish_threshold}），状态健康。`}</div>
       </div>
 
-      <h3 class="sec-title">同商品 · 其他门店库存 <span class="mono">Inventory.product_id = ${p.product_id}</span></h3>
+      <h3 class="sec-title">同商品 · 其他门店库存</h3>
       ${others}
 
       <div class="note">
-        <b>库存调整说明：</b>调整 Inventory.stock_quantity 时，系统会同步写入 <b>InventoryTransaction</b>（变动量、变动后库存、原因、操作人）与 AuditLog，可在「库存作业」回放账本。<br/>
-        操作角色：总部管理员 / 店长（演示） · 店员默认只读。
+        <b>库存调整说明：</b>调整库存数量时，系统会同步写入库存流水（变动量、变动后库存、原因、操作人）与审计日志，可在「库存作业」回放账本。<br/>
+        操作角色：总部管理员 / 店长 · 店员默认只读。
       </div>
     </div>
     <div class="drawer-foot">

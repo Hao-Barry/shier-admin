@@ -20,7 +20,7 @@
       <nav class="nav-groups" id="navGroups" aria-label="主导航"></nav>
       <div class="sidebar-foot">
         <div class="kbd-hint"><kbd>Ctrl</kbd><kbd>K</kbd> 快速跳转</div>
-        <div class="sidebar-meta">V 1.1 · 示例数据</div>
+        <div class="sidebar-meta">V 2.0 · MySQL 实时数据</div>
       </div>
     </aside>
 
@@ -38,7 +38,7 @@
         </div>
 
         <div class="topbar-right">
-          <span class="data-chip"><i></i>2026-12-03 09:40 快照</span>
+          <span class="data-chip" id="dataChip"><i></i>连接中…</span>
 
           <button class="search-trigger" data-action="palette" aria-label="打开快速搜索">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
@@ -50,28 +50,17 @@
             <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"></path><path d="M20 4v7h-7"></path></svg>
           </button>
 
-          <div class="pop-wrap">
-            <button class="icon-btn" data-action="demo-menu" title="状态与权限演示" aria-label="状态与权限演示">
-              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9h18"></path><path d="M9 20V9"></path></svg>
-            </button>
-            <div class="popover" id="demoPop">
-              <div class="popover-label">状态 / STATE</div>
-              <button class="pop-item" data-action="demo" data-state="normal">正常数据 <span class="mono">LIVE</span></button>
-              <button class="pop-item" data-action="demo" data-state="loading">加载骨架屏 <span class="mono">LOAD</span></button>
-              <button class="pop-item" data-action="demo" data-state="empty">空状态 <span class="mono">EMPTY</span></button>
-              <button class="pop-item" data-action="demo" data-state="error">查询失败 <span class="mono">ERR</span></button>
-              <button class="pop-item" data-action="demo" data-state="denied">无权限 <span class="mono">403</span></button>
-            </div>
-          </div>
-
           <button class="icon-btn" data-action="theme" title="切换深浅色" aria-label="切换深浅色">
             <svg id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg>
           </button>
 
           <div class="user-chip">
-            <span class="avatar">林</span>
-            <span class="user-meta"><b>林一</b><span>HQ ADMIN</span></span>
+            <span class="avatar">—</span>
+            <span class="user-meta"><b>加载中</b><span>—</span></span>
           </div>
+          <button class="icon-btn" data-action="logout" title="退出登录" aria-label="退出登录">
+            <svg viewBox="0 0 24 24"><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15"></path><path d="M10 8l-4 4 4 4"></path><path d="M6 12h9"></path></svg>
+          </button>
         </div>
       </header>
 
@@ -112,10 +101,12 @@
   <div id="tip" role="tooltip"></div>
 
   <script src="app-core.js"></script>
+  <script src="app-api.js"></script>
   <script src="app-pages-a.js"></script>
   <script src="app-pages-b.js"></script>
   <script src="app-pages-c.js"></script>
   <script src="app-pages-d.js"></script>
+  <script src="app-data.js"></script>
   <script src="app-actions.js"></script>
 </body>
 </html>
