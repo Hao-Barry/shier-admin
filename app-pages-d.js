@@ -58,13 +58,13 @@ function batchesTableHtml() {
     <div class="table-wrap">
       <table class="table">
         <thead><tr>
-          <th>batch_no</th><th>Store</th><th>Product</th><th>production_date</th><th>expiry_date</th>
-          <th>剩余效期</th><th class="right">quantity_on_hand</th><th class="right">unit_cost</th><th>状态</th><th></th>
+          <th>批次号</th><th>门店</th><th>商品</th><th>生产日期</th><th>到期日期</th>
+          <th>剩余效期</th><th class="right">在库数量</th><th class="right">成本价</th><th>状态</th><th></th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <div class="note">效期口径与视图 v_expiring_batches 一致：expiry_date &lt; 今日为「已过期」，剩余 ≤ 2 天为「临期」；列表额外展示已报损的 0 库存批次。</div>`;
+  `;
 }
 
 function batchCheckTableHtml() {
@@ -72,7 +72,7 @@ function batchCheckTableHtml() {
   return `
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>Store</th><th>Product</th><th class="right">Inventory.stock_quantity</th><th class="right">Σ batch.quantity_on_hand</th><th class="right">差异</th><th>校验</th></tr></thead>
+        <thead><tr><th>门店</th><th>商品</th><th class="right">库存数量</th><th class="right">批次在库合计</th><th class="right">差异</th><th>校验</th></tr></thead>
         <tbody>${rows.map(r => {
           const p = productOf(r.product_id);
           const s = storeOf(r.store_id);
@@ -99,8 +99,8 @@ function renderBatches() {
   return head(
     '05 / 效期管理',
     '效期与批次',
-    'InventoryBatch · 批次级效期追踪 · 临期预警 / 过期锁定 / 批次与聚合库存校验',
-    `<button class="btn" data-action="demo-toast" data-msg="演示环境：临期批次已生成下架任务">生成临期任务 ${icon('calendar')}</button>`
+    '按批次追踪效期，临期预警、过期锁定与批次库存校验',
+    ``
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">批次数</div><div class="val">${all.length}<small>个</small></div></div>
@@ -126,14 +126,14 @@ function renderBatches() {
 
     ${card({
       title: '批次效期清单',
-      sub: 'InventoryBatch · 按 expiry_date 升序 · 点击行查看批次流水',
+      sub: '按到期日期升序 · 点击行查看批次流水',
       body: batchesTableHtml()
     })}
 
     ${card({
       cls: 'mt-16',
       title: '批次与聚合库存校验',
-      sub: 'Σ InventoryBatch.quantity_on_hand vs Inventory.stock_quantity',
+      sub: '批次在库合计与库存数量比对',
       body: batchCheckTableHtml()
     })}
   `);
@@ -193,18 +193,18 @@ function batchDrawerHtml(id) {
 
       ${wastes.length ? `<div class="note"><b>报损记录：</b>${wastes.map(w => `${w.created_at} · ${w.quantity} 件 · ${w.reason} · ¥${money(w.waste_amount)}`).join('<br/>')}</div>` : ''}
 
-      <h3 class="sec-title">批次库存流水 <span class="mono">InventoryTransaction.batch_id = ${b.batch_id}</span></h3>
+      <h3 class="sec-title">批次库存流水</h3>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>movement_id</th><th>change_type</th><th class="right">quantity_change</th><th class="right">stock_after</th><th>created_at</th><th>reference</th><th>operator</th></tr></thead>
+          <thead><tr><th>流水号</th><th>变动类型</th><th class="right">变动量</th><th class="right">变动后库存</th><th>创建时间</th><th>关联单据</th><th>操作人</th></tr></thead>
           <tbody>${moveRows}</tbody>
         </table>
       </div>
 
-      <div class="note">批次在库量必须与 InventoryTransaction.stock_after 及 Inventory.stock_quantity 保持一致；v_batch_stock_check 用于发现差异。</div>
+      <div class="note">批次在库量应与库存流水及库存数量保持一致，差异会在此处提示。</div>
     </div>
     <div class="drawer-foot">
-      <button class="btn" data-action="demo-toast" data-msg="演示环境：已生成批次报损单">批次报损</button>
+      
       <button class="btn primary" data-action="close-drawer">完成</button>
     </div>`;
 }
@@ -239,13 +239,13 @@ function stockopsLedgerHtml() {
     </div>
     ${card({
       title: '库存流水账本',
-      sub: 'InventoryTransaction · 唯一库存变动账本 · stock_after 可回放校验',
+      sub: '库存变动的唯一账本 · 变动后库存可回放校验',
       body: `
         <div class="table-wrap">
           <table class="table">
             <thead><tr>
-              <th>movement_id</th><th>created_at</th><th>Store / Product</th><th>batch</th><th>change_type</th>
-              <th class="right">quantity_change</th><th class="right">stock_after</th><th>reference</th><th>operator</th>
+              <th>流水号</th><th>创建时间</th><th>门店 / 商品</th><th>批次</th><th>变动类型</th>
+              <th class="right">变动量</th><th class="right">变动后库存</th><th>关联单据</th><th>操作人</th>
             </tr></thead>
             <tbody>${list.map(t => {
               const s = storeOf(t.store_id);
@@ -268,12 +268,12 @@ function stockopsLedgerHtml() {
     ${card({
       cls: 'mt-16',
       title: '聚合库存与账本校验',
-      sub: '最新 InventoryTransaction.stock_after vs Inventory.stock_quantity',
+      sub: '最新流水的变动后数量与库存数量比对',
       head: ledgerIssues().length ? tag(`${ledgerIssues().length} 项差异`, 'bad', true) : tag('全部一致', 'ok', true),
       body: `
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>Store</th><th>Product</th><th class="right">stock_quantity</th><th class="right">ledger_stock</th><th class="right">差异</th><th>校验</th></tr></thead>
+            <thead><tr><th>门店</th><th>商品</th><th class="right">库存数量</th><th class="right">账本库存</th><th class="right">差异</th><th>校验</th></tr></thead>
             <tbody>${ledgerCheckRows().map(r => `<tr>
               <td>${storeOf(r.store_id).store_name}</td><td>${productOf(r.product_id).product_name}</td>
               <td class="num right">${r.stock_quantity}</td><td class="num right">${r.ledger === null ? '—' : r.ledger}</td>
@@ -292,12 +292,12 @@ function stockopsCountsHtml() {
     const diff = items.reduce((a, i) => a + Math.abs(i.difference), 0);
     return card({
       title: `${c.count_no} · ${storeOf(c.store_id).store_name}`,
-      sub: `count_date ${c.count_date} · created_by ${c.created_by} · confirmed_by ${c.confirmed_by || '—'}`,
+      sub: `盘点日期 ${c.count_date} · 创建人 ${c.created_by} · 确认人 ${c.confirmed_by || '—'}`,
       head: `${tag(c.status, c.status === '已确认' ? 'ok' : 'warn', true)} <span class="muted tiny">合计差异 ${diff}</span>`,
       body: `
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>Product</th><th class="right">system_qty</th><th class="right">counted_qty</th><th class="right">difference</th><th>reason</th></tr></thead>
+            <thead><tr><th>商品</th><th class="right">系统库存</th><th class="right">实盘数量</th><th class="right">差异</th><th>原因</th></tr></thead>
             <tbody>${items.map(i => `<tr>
               <td>${productOf(i.product_id).product_name}</td>
               <td class="num right">${i.system_qty}</td>
@@ -312,14 +312,13 @@ function stockopsCountsHtml() {
     });
   }).join('') + `<div class="mt-16">${card({
     title: '盘点执行建议',
-    sub: 'InventoryCount / InventoryCountItem',
+    sub: '盘点任务与盘点明细',
     body: `<div class="check-list">
       <div class="check-item"><b>1</b><span>冻结重点单品库存，避免盘点期间继续销售。</span></div>
-      <div class="check-item"><b>2</b><span>按货架顺序扫码计数，system_qty 取快照值。</span></div>
-      <div class="check-item"><b>3</b><span>差异超过阈值需二次复盘并填写 reason。</span></div>
+      <div class="check-item"><b>2</b><span>按货架顺序扫码计数，系统库存取盘点开始时的快照值。</span></div>
+      <div class="check-item"><b>3</b><span>差异超过阈值需二次复盘并填写原因。</span></div>
       <div class="check-item"><b>4</b><span>确认后写入库存流水，保证账实一致可追溯。</span></div>
-    </div>
-    <div class="modal-foot" style="justify-content:flex-start"><button class="btn primary" data-action="demo-toast" data-msg="演示环境：已创建空白盘点单">新建盘点单</button></div>`
+    </div>`
   })}</div>`;
 }
 
@@ -340,7 +339,7 @@ function stockopsTransfersHtml() {
         </div>
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>Product</th><th class="right">quantity</th><th class="right">调出店库存</th><th class="right">调入店库存</th></tr></thead>
+            <thead><tr><th>商品</th><th class="right">数量</th><th class="right">调出店库存</th><th class="right">调入店库存</th></tr></thead>
             <tbody>${items.map(i => {
               const a = invOf(t.from_store_id, i.product_id);
               const b = invOf(t.to_store_id, i.product_id);
@@ -355,8 +354,8 @@ function stockopsTransfersHtml() {
         </div>
         <div class="note">调拨单审批通过后，调出店与调入店分别写入 InventoryTransaction；调出/调入门店不能相同。</div>
         <div class="modal-foot" style="justify-content:flex-start">
-          <button class="btn primary" data-action="demo-toast" data-msg="演示环境：调拨申请已批准">批准调拨</button>
-          <button class="btn" data-action="demo-toast" data-msg="演示环境：调拨申请已驳回">驳回</button>
+          
+          
         </div>`
     });
   }).join('');
@@ -369,12 +368,12 @@ function stockopsWasteHtml() {
   return `
     ${card({
       title: '报损记录',
-      sub: 'WasteRecord · 报损必须关联批次并写入 InventoryTransaction',
-      head: `<button class="btn sm" data-action="demo-toast" data-msg="演示环境：已创建报损单">登记报损</button>`,
+      sub: '报损必须关联批次并写入库存流水',
+      head: ``,
       body: `
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>waste_id</th><th>created_at</th><th>Store</th><th>Product</th><th>batch</th><th class="right">quantity</th><th>reason</th><th class="right">waste_amount</th><th>operator</th></tr></thead>
+            <thead><tr><th>报损单号</th><th>创建时间</th><th>门店</th><th>商品</th><th>批次</th><th class="right">数量</th><th>原因</th><th class="right">报损金额</th><th>操作人</th></tr></thead>
             <tbody>${DB.wasteRecords.map(w => `<tr>
               <td class="row-id">#${w.waste_id}</td>
               <td class="num">${w.created_at}</td>
@@ -407,8 +406,8 @@ function renderStockOps() {
   return head(
     '06 / 库存作业',
     '库存作业',
-    'InventoryTransaction / InventoryCount / StockTransfer / WasteRecord · 库存变动唯一账本',
-    `<button class="btn" data-action="demo-toast" data-msg="演示环境：已创建库存调整任务">新建调整 ${icon('swap')}</button>`
+    '库存流水、盘点、调拨与报损的作业记录',
+    ``
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">库存流水</div><div class="val">${all.length}<small>条</small></div></div>
@@ -420,7 +419,7 @@ function renderStockOps() {
     <div class="filter-bar">
       ${segTabs([['ledger', '库存流水'], ['counts', '盘点'], ['transfers', '调拨'], ['waste', '报损']], state.stockops.tab, 'stockops-tab')}
       <span class="filter-spacer"></span>
-      <span class="result-count">${state.stockops.tab === 'ledger' ? '按 created_at 倒序 · 支持门店 / 类型筛选' : '单据与审批状态演示'}</span>
+      <span class="result-count">${state.stockops.tab === 'ledger' ? '按时间倒序 · 支持门店与类型筛选' : '单据与审批状态'}</span>
     </div>
 
     <div id="stockops-region">${stockopsRegionHtml()}</div>
@@ -523,8 +522,8 @@ function renderPurchase() {
   return head(
     '07 / 供应链',
     '采购与收货',
-    'Supplier / PurchaseOrder / GoodsReceipt / Delivery · 订货 → 配送 → 收货 → 批次入库全链路',
-    `<button class="btn" data-action="demo-toast" data-msg="演示环境：已创建订货单草稿">新建订货单 ${icon('truck')}</button>`
+    '从订货到配送、收货、批次入库的完整链路',
+    ``
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">供应商</div><div class="val">${DB.suppliers.length}<small>家</small></div></div>
@@ -545,13 +544,13 @@ function renderPurchase() {
       ${card({
         cls: 'span-7',
         title: '订货单',
-        sub: 'PurchaseOrder + PurchaseOrderItem · 收货率 = received_qty / ordered_qty',
+        sub: '收货率 = 累计收货量 / 累计订货量',
         body: poCards || emptyState({ title: '没有匹配的订货单', desc: '切换筛选条件后再试。' })
       })}
       ${card({
         cls: 'span-5',
         title: '收货与配送',
-        sub: 'GoodsReceipt / Delivery · 收货即生成批次',
+        sub: '收货即生成批次',
         body: `<div class="feed-list">${receiptCards}${deliveryCards}</div>`
       })}
     </div>
@@ -605,16 +604,16 @@ function purchaseDrawerHtml(id) {
         <div>收货进度 <b>${prog.received} / ${prog.ordered}</b> 件（${prog.rate.toFixed(1)}%）。${prog.rate >= 100 ? '该订货单已全部收货并入库。' : '仍有商品未收货，到货后需生成 GoodsReceipt 与批次。'}</div>
       </div>
 
-      <h3 class="sec-title">订货明细 <span class="mono">PurchaseOrderItem · ${prog.items.length} 行</span></h3>
+      <h3 class="sec-title">订货明细 <span class="mono">${prog.items.length} 行</span></h3>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>Product</th><th class="right">ordered_qty</th><th class="right">received_qty</th><th>收货率</th><th class="right">unit_cost</th><th class="right">amount</th></tr></thead>
+          <thead><tr><th>商品</th><th class="right">订货量</th><th class="right">收货量</th><th>收货率</th><th class="right">成本价</th><th class="right">金额</th></tr></thead>
           <tbody>${itemRows}</tbody>
         </table>
       </div>
       <div class="sum-row total"><span>订货总额 total_amount</span><b>¥${money(po.total_amount)}</b></div>
 
-      <h3 class="sec-title">关联收货单 <span class="mono">GoodsReceipt.purchase_id</span></h3>
+      <h3 class="sec-title">关联收货单</h3>
       ${receipts.length ? receipts.map(r => `
         <div class="feed-card">
           <div class="feed-head">${tag(r.status, 'ok', true)}<b>${r.receipt_no}</b><span class="muted tiny">${r.received_at}</span></div>
@@ -622,7 +621,7 @@ function purchaseDrawerHtml(id) {
           ${DB.goodsReceiptItems.filter(i => i.receipt_id === r.receipt_id).map(i => `<div class="feed-line">${productOf(i.product_id).product_name}<span class="mono">${i.quantity} 件 · ${i.batch_no} · 到期 ${i.expiry_date}</span>${tag(i.temperature_zone, 'info')}</div>`).join('')}
         </div>`).join('') : `<div class="note">该订货单尚未生成收货单。收货时需写入 GoodsReceiptItem 批次信息，并同步 InventoryTransaction。</div>`}
 
-      <h3 class="sec-title">关联配送 <span class="mono">Delivery.store_id + supplier_id</span></h3>
+      <h3 class="sec-title">关联配送</h3>
       <div class="feed-list">${deliveries.length ? deliveries.map(d => `
         <div class="feed-card">
           <div class="feed-head">${tag(d.status, d.status === '已送达' ? 'ok' : 'info', true)}<b>${d.delivery_no}</b><span class="muted tiny">${d.delivery_date}</span></div>
@@ -632,8 +631,8 @@ function purchaseDrawerHtml(id) {
       <div class="note">订货单审批通过后状态变为「已下单」；收货完成写入批次与库存流水后变为「已收货」。</div>
     </div>
     <div class="drawer-foot">
-      <button class="btn" data-action="demo-toast" data-msg="演示环境：订货单已导出">导出</button>
-      <button class="btn primary" data-action="demo-toast" data-msg="演示环境：已跳转收货录入">确认收货</button>
+      
+      
     </div>`;
 }
 
@@ -677,15 +676,15 @@ function settlementShiftHtml() {
     </div>
     ${card({
       title: '班次现金对账',
-      sub: 'Shift + Payment · 现金差异 = closing_cash − opening_cash − 现金支付合计',
+      sub: '现金差异 = 期末现金 − 期初现金 − 现金支付合计',
       head: shiftIssues().length ? tag(`${shiftIssues().length} 个差异`, 'bad', true) : tag('全部平账', 'ok', true),
       body: `
         <div class="table-wrap">
           <table class="table">
             <thead><tr>
-              <th>shift_no</th><th>门店 / 员工</th><th>business_date</th><th>班次时间</th>
+              <th>班次号</th><th>门店 / 员工</th><th>营业日期</th><th>班次时间</th>
               <th class="right">订单</th><th class="right">销售额</th><th class="right">现金收款</th>
-              <th class="right">opening_cash</th><th class="right">closing_cash</th><th class="right">现金差异</th><th>状态</th>
+              <th class="right">期初现金</th><th class="right">期末现金</th><th class="right">现金差异</th><th>状态</th>
             </tr></thead>
             <tbody>${rows}</tbody>
           </table>
@@ -724,11 +723,11 @@ function settlementPaymentHtml() {
       ${card({
         cls: 'span-7',
         title: '支付流水',
-        sub: 'Payment · 支持一单多付（微信 + 现金 / 银行卡 + 现金）',
+        sub: '支持一单多付（微信 + 现金 / 银行卡 + 现金）',
         body: `
           <div class="table-wrap">
             <table class="table">
-              <thead><tr><th>payment_id</th><th>transaction_id</th><th>payment_method</th><th class="right">amount</th><th>status</th><th>trade_no</th><th>paid_at</th><th>订单校验</th></tr></thead>
+              <thead><tr><th>支付单号</th><th>订单号</th><th>支付方式</th><th class="right">金额</th><th>状态</th><th>交易号</th><th>支付时间</th><th>订单校验</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
           </div>`
@@ -736,7 +735,7 @@ function settlementPaymentHtml() {
       ${card({
         cls: 'span-5',
         title: '订单支付对账',
-        sub: 'Σ Payment.amount vs SalesOrder.total_amount',
+        sub: '支付金额合计与订单金额比对',
         head: paymentIssues().length ? tag(`${paymentIssues().length} 笔差异`, 'bad', true) : tag('全部一致', 'ok', true),
         body: `<div class="check-list">${orderChecks}</div>`
       })}
@@ -749,10 +748,10 @@ function settlementReturnHtml() {
       ${card({
         cls: 'span-7',
         title: '退货单',
-        sub: 'SalesReturn / SalesReturnDetail · 当前示例 0 条',
+        sub: '暂无退货单',
         body: emptyState({
           title: '暂无退货记录',
-          desc: '退货需关联原订单与明细，退款方式写入 SalesReturn.refund_method，库存回补必须写入 InventoryTransaction。'
+          desc: '退货需关联原订单与明细，退款方式写入退货单，库存回补必须写入库存流水。'
         })
       })}
       ${card({
@@ -766,8 +765,8 @@ function settlementReturnHtml() {
           <div class="check-item"><b>4</b><span>订单状态更新为「已退货 / 部分退货」，写入 AuditLog。</span></div>
         </div>
         <div class="modal-foot" style="justify-content:flex-start">
-          <button class="btn primary" data-action="demo-toast" data-msg="演示环境：退货单草稿已创建">新建退货单</button>
-          <button class="btn" data-action="demo-toast" data-msg="演示环境：请扫描原订单号">扫码检索</button>
+          
+          
         </div>`
       })}
     </div>`;
@@ -784,8 +783,8 @@ function renderSettlement() {
   return head(
     '09 / 收银对账',
     '收银对账',
-    'Shift / Payment / SalesReturn · 班次现金对账、组合支付校验与退货入口',
-    `<button class="btn" data-action="demo-toast" data-msg="演示环境：对账任务已生成">生成对账任务 ${icon('wallet')}</button>`
+    '班次现金对账、组合支付校验与退货处理',
+    ``
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">班次</div><div class="val">${DB.shifts.length}<small>个</small></div></div>
@@ -797,7 +796,7 @@ function renderSettlement() {
     <div class="filter-bar">
       ${segTabs([['shift', '班次对账'], ['payment', '支付流水'], ['return', '退货']], state.settlement.tab, 'settlement-tab')}
       <span class="filter-spacer"></span>
-      <span class="result-count">当前示例：4 个已结班次差异均为 ¥0.00</span>
+      <span class="result-count">已结班次现金差异汇总</span>
     </div>
 
     <div id="settlement-region">
@@ -850,10 +849,10 @@ function shiftDrawerHtml(id) {
           : `期初 ¥${money(sh.opening_cash)} + 现金收款 ¥${money(sum.cash)} = 应有 ¥${money(sum.expected)}；实际期末 ¥${money(sh.closing_cash)}，差异 ¥${money(sum.diff)}。`}</div>
       </div>
 
-      <h3 class="sec-title">班次订单 <span class="mono">SalesOrder.shift_id = ${sh.shift_id}</span></h3>
+      <h3 class="sec-title">班次订单</h3>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>transaction_id</th><th>transaction_time</th><th class="right">total_amount</th><th>支付构成</th><th class="right">找零</th></tr></thead>
+          <thead><tr><th>订单号</th><th>交易时间</th><th class="right">订单金额</th><th>支付构成</th><th class="right">找零</th></tr></thead>
           <tbody>${orderRows}</tbody>
         </table>
       </div>
@@ -864,7 +863,7 @@ function shiftDrawerHtml(id) {
       <div class="note">现金差异 = closing_cash − opening_cash − 现金支付合计。非现金支付不进入现金对账，但需在 Payment 中校验总额。</div>
     </div>
     <div class="drawer-foot">
-      <button class="btn" data-action="demo-toast" data-msg="演示环境：班次已标记为已对账">确认对账</button>
+      
       <button class="btn primary" data-action="close-drawer">完成</button>
     </div>`;
 }
@@ -932,8 +931,8 @@ function renderPromotions() {
   return head(
     '12 / 营销中心',
     '促销与优惠券',
-    'Promotion / PromotionStore / PromotionProduct / Coupon / MemberCoupon · 活动规则、券模板与会员持券',
-    `<button class="btn" data-action="demo-toast" data-msg="演示环境：已打开活动创建向导">新建活动 ${icon('tag')}</button>`
+    '活动规则、优惠券模板与会员持券情况',
+    ``
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">生效活动</div><div class="val">${active.length}<small>个</small></div></div>
@@ -948,11 +947,11 @@ function renderPromotions() {
       ${card({
         cls: 'span-7',
         title: '优惠券模板',
-        sub: 'Coupon · 发行量不得超过总量，有效期区间合法',
+        sub: '发行量不得超过总量，有效期区间合法',
         body: `
           <div class="table-wrap">
             <table class="table">
-              <thead><tr><th>coupon_id</th><th>coupon_name</th><th>coupon_type</th><th class="right">face_value</th><th class="right">min_spend</th><th>发行进度</th><th>有效期</th><th>状态</th></tr></thead>
+              <thead><tr><th>券ID</th><th>券名称</th><th>券类型</th><th class="right">面值</th><th class="right">使用门槛</th><th>发行进度</th><th>有效期</th><th>状态</th></tr></thead>
               <tbody>${couponRows}</tbody>
             </table>
           </div>`
@@ -960,11 +959,11 @@ function renderPromotions() {
       ${card({
         cls: 'span-5',
         title: '会员持券',
-        sub: 'MemberCoupon · 已使用必须有核销时间',
+        sub: '已使用必须有核销时间',
         body: memberCouponRows ? `
           <div class="table-wrap">
             <table class="table">
-              <thead><tr><th>Member</th><th>Coupon</th><th>issued_at</th><th>status</th></tr></thead>
+              <thead><tr><th>会员</th><th>优惠券</th><th>发放时间</th><th>状态</th></tr></thead>
               <tbody>${memberCouponRows}</tbody>
             </table>
           </div>` : emptyState({ mini: true, title: '暂无会员持券' })
@@ -974,10 +973,10 @@ function renderPromotions() {
     ${card({
       cls: 'mt-16',
       title: '订单优惠核销',
-      sub: 'OrderPromotion · 活动 / 券至少一个非空',
+      sub: '活动与优惠券至少填写一个',
       body: DB.orderPromotions.length
         ? `<div class="note">存在核销记录。</div>`
-        : emptyState({ mini: true, title: '暂无核销记录', desc: '示例数据中促销活动已配置但尚未产生订单核销，OrderPromotion 为 0 条。' })
+        : emptyState({ mini: true, title: '暂无核销记录', desc: '当前没有促销核销记录。' })
     })}
   `);
 }
@@ -989,12 +988,12 @@ function renderPromotions() {
 function systemEmployeesHtml() {
   return card({
     title: '员工与账号',
-    sub: 'Employee / UserAccount · 总部与门店人员、角色与登录状态',
-    head: `<button class="btn sm" data-action="demo-toast" data-msg="演示环境：新增员工表单已打开">新增员工</button>`,
+    sub: '总部与门店人员、角色与登录状态',
+    head: ``,
     body: `
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>employee_id</th><th>employee_no</th><th>employee_name</th><th>门店</th><th>角色</th><th>phone</th><th>hire_date</th><th>username</th><th>status</th></tr></thead>
+          <thead><tr><th>工号</th><th>员工编号</th><th>姓名</th><th>门店</th><th>角色</th><th>电话</th><th>入职日期</th><th>账号</th><th>状态</th></tr></thead>
           <tbody>${DB.employees.map(e => {
             const role = roleOf(e.role_id);
             const acc = DB.userAccounts.find(a => a.employee_id === e.employee_id);
@@ -1012,7 +1011,7 @@ function systemEmployeesHtml() {
           }).join('')}</tbody>
         </table>
       </div>
-      <div class="note">密码字段仅存 bcrypt / argon2 哈希；示例账号不包含真实密码。店长 = Employee.role_id 指向 STORE_MANAGER，可按 store_id 派生。</div>`
+      <div class="note">账号密码仅保存哈希、不展示明文；店长按所属门店自动派生。</div>`
   });
 }
 
@@ -1031,11 +1030,11 @@ function systemRolesHtml() {
     ${card({
       cls: 'mt-16',
       title: '角色 × 权限矩阵',
-      sub: 'RolePermission · ✓ 表示已授权',
+      sub: '✓ 表示已授权',
       body: `
         <div class="table-wrap">
           <table class="table perm-table">
-            <thead><tr><th>Permission</th><th>module</th>${DB.roles.map(r => `<th class="center">${r.role_name}</th>`).join('')}</tr></thead>
+            <thead><tr><th>权限点</th><th>模块</th>${DB.roles.map(r => `<th class="center">${r.role_name}</th>`).join('')}</tr></thead>
             <tbody>${DB.permissions.map(p => `<tr>
               <td><b>${p.permission_name}</b><div class="mono tiny">${p.permission_id}</div></td>
               <td>${tag(p.module, 'mute')}</td>
@@ -1053,7 +1052,7 @@ function systemRolesHtml() {
 function systemAuditHtml() {
   return card({
     title: '操作审计',
-    sub: 'AuditLog · 关键写操作前后快照 · 按时间倒序',
+    sub: '关键写操作前后快照 · 按时间倒序',
     body: `
       <div class="audit-list">
         ${DB.auditLogs.slice().sort((a, b) => b.created_at.localeCompare(a.created_at)).map(a => {
@@ -1080,8 +1079,8 @@ function renderSystem() {
   return head(
     '15 / 系统治理',
     '权限与审计',
-    'Role / Permission / RolePermission / Employee / UserAccount / AuditLog · 最小权限与关键操作留痕',
-    `<button class="btn" data-action="demo-toast" data-msg="演示环境：权限配置已保存">保存权限配置 ${icon('shield')}</button>`
+    '角色权限矩阵、员工账号与关键操作审计',
+    ``
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">员工</div><div class="val">${DB.employees.length}<small>人</small></div></div>
@@ -1093,7 +1092,7 @@ function renderSystem() {
     <div class="filter-bar">
       ${segTabs([['employees', '员工与账号'], ['roles', '角色权限'], ['audit', '审计日志']], state.system.tab, 'system-tab')}
       <span class="filter-spacer"></span>
-      <span class="result-count">当前角色：总部管理员 HQ_ADMIN · 演示</span>
+      <span class="result-count">当前角色：${API.user ? attr(API.user.name) + ' · ' + attr(API.user.role || '员工') : '总部管理员'}</span>
     </div>
 
     <div id="system-region">

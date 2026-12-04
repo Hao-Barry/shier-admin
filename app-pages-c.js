@@ -51,13 +51,13 @@ function membersTableHtml() {
     <div class="table-wrap">
       <table class="table">
         <thead><tr>
-          <th>member_id</th><th>name</th><th>level</th><th>phone</th><th>register_date</th>
-          <th class="right">total_points</th><th class="right">累计消费（派生）</th><th>最近积分变动</th><th>一致性</th><th></th>
+          <th>会员ID</th><th>姓名</th><th>等级</th><th>电话</th><th>注册日期</th>
+          <th class="right">积分</th><th class="right">累计消费（派生）</th><th>最近积分变动</th><th>一致性</th><th></th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <div class="note">一致性校验：Member.total_points 与 PointsChangeLog 最新一条 balance_after 比对；无流水时标记为「无流水」，不做臆测。</div>`;
+    <div class="note">一致性校验：会员积分余额与最新一条流水余额比对；无流水时标记为「无流水」，不做臆测。</div>`;
 }
 
 function updateMembersList() {
@@ -70,13 +70,14 @@ function renderMembers() {
   return head(
     '10 / 会员资产',
     '会员与积分',
-    'Member · 5 位会员 · 会员 360 含基本信息、订单历史、积分时间线（按 member_id + change_time 排序）',
-    `<a class="btn" href="#/points">积分流水 ${icon('arrow')}</a>`
+    '会员档案、消费历史与积分时间线',
+    `<button class="btn primary" data-action="redeem-open">积分兑换</button>
+     <a class="btn" href="#/points">积分流水 ${icon('arrow')}</a>`
   ) + pageBody(`
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">会员数</div><div class="val">${DB.members.length}<small>人</small></div></div>
       <div class="stat-box"><div class="lbl">累计会员消费</div><div class="val">¥${money(sumAmount(DB.orders))}</div></div>
-      <div class="stat-box"><div class="lbl">积分总量 total_points</div><div class="val">${DB.members.reduce((a, m) => a + m.total_points, 0)}<small>分</small></div></div>
+      <div class="stat-box"><div class="lbl">积分总量</div><div class="val">${DB.members.reduce((a, m) => a + m.total_points, 0)}<small>分</small></div></div>
       <div class="stat-box"><div class="lbl">待核验</div><div class="val" style="color:var(--warn)">${pending}<small>人</small></div></div>
     </div>
 
@@ -176,7 +177,7 @@ function pointsTableHtml() {
   return `
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>change_id</th><th>member</th><th>change_type</th><th class="right">change_points</th><th class="right">balance_after</th><th>change_time</th><th>transaction_id</th></tr></thead>
+        <thead><tr><th>流水号</th><th>会员</th><th>变动类型</th><th class="right">积分变动</th><th class="right">变动后余额</th><th>变动时间</th><th>订单号</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>`;
@@ -200,7 +201,7 @@ function renderPoints() {
   return head(
     '11 / 积分账本',
     '积分流水',
-    'PointsChangeLog · 9 条流水 · 按 member_id + change_time 排序，展示正负积分、关联交易与变动后余额',
+    '积分变动流水，展示正负积分、关联订单与变动后余额',
     `<a class="btn" href="#/members">会员列表 ${icon('arrow')}</a>`
   ) + pageBody(`
     <div class="stat-strip">
@@ -233,18 +234,18 @@ function renderPoints() {
 
     ${card({
       title: '积分时间线',
-      sub: '按会员分组，组内按 change_time 正序 · 余额链可直接核对',
+      sub: '按会员分组，组内按变动时间正序 · 余额链可直接核对',
       body: `<div id="points-region">${pointsRegionHtml()}</div>`
     })}
 
     ${card({
       cls: 'mt-16',
       title: '积分规则',
-      sub: 'PointsRule · 消费返积分 / 积分兑换 / 活动奖励',
+      sub: '消费返积分 / 积分兑换 / 活动奖励',
       body: `
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>rule_id</th><th>rule_name</th><th>rule_type</th><th class="right">points_rate</th><th class="right">min_spend</th><th>valid_from</th><th>valid_to</th><th>status</th></tr></thead>
+            <thead><tr><th>规则ID</th><th>规则名称</th><th>规则类型</th><th class="right">积分倍率</th><th class="right">使用门槛</th><th>生效时间</th><th>失效时间</th><th>状态</th></tr></thead>
             <tbody>${DB.pointsRules.map(r => `<tr>
               <td class="row-id">${r.rule_id}</td>
               <td class="strong">${r.rule_name}</td>
@@ -257,7 +258,7 @@ function renderPoints() {
             </tr>`).join('')}</tbody>
           </table>
         </div>
-        <div class="note">积分变动必须关联规则或人工操作人；Member.total_points 与最新 balance_after 的一致性由异常中心持续巡检。</div>`
+        <div class="note">积分变动必须关联规则或人工操作人；会员积分与最新流水余额的一致性由异常中心持续巡检。</div>`
     })}
   `);
 }
@@ -326,7 +327,7 @@ function renderAnalytics() {
   return head(
     '13 / 经营分析',
     '数据分析',
-    '门店对比 · 品类销售 · 商品排行 · 会员消费贡献 · 图表与筛选联动',
+    '门店、品类、商品与会员的经营分析',
     `<div class="seg">
       ${[['ALL', '全部门店'], ['S01', '国贸店'], ['S02', '五道口店'], ['S03', '望京店']].map(([v, l]) =>
         `<button class="${storeId === v ? 'on' : ''}" data-action="analytics-store" data-store="${v}">${l}</button>`).join('')}
@@ -343,21 +344,21 @@ function renderAnalytics() {
       ${card({
         cls: 'span-7',
         title: '门店销售对比',
-        sub: 'SalesOrder.total_amount · 近 7 日',
+        sub: '订单金额 · 近 7 日',
         body: storeRows,
         head: `<button class="link-arrow" data-action="analytics-store" data-store="ALL">重置联动</button>`
       })}
       ${card({
         cls: 'span-5',
         title: '品类销售占比',
-        sub: 'SalesDetail.subtotal · 按 Product.category 汇总',
+        sub: '按商品品类汇总的销售额',
         body: catItems.length ? donutChart(catItems) : emptyState({ mini: true, title: '暂无品类销售', desc: '当前门店没有销售明细。' })
       })}
 
       ${card({
         cls: 'span-7',
         title: '商品销售排行',
-        sub: 'SalesDetail.subtotal / quantity · TOP 6',
+        sub: '按件均价 · TOP 6',
         body: top.length ? top.map((t, i) => `
           <div class="product-line">
             <span class="pl-rank ${i === 0 ? 'top' : ''}">${i + 1}</span>
@@ -371,7 +372,7 @@ function renderAnalytics() {
       ${card({
         cls: 'span-5',
         title: '会员消费贡献',
-        sub: 'GROUP BY SalesOrder.member_id · 当前筛选范围',
+        sub: '按会员汇总 · 当前筛选范围',
         body: memberData.map(m => `
           <div class="rank-row">
             <span class="avatar" style="width:26px;height:26px;font-size:11px">${m.name.slice(0, 1)}</span>
@@ -472,13 +473,13 @@ function renderAnomalies() {
   const ledgerBody = (ledger.length + batchDiff.length) ? [
     ...ledger.map(r => `<div class="acc-row">
       <div class="grow"><b>${storeOf(r.store_id).store_name}</b> · ${productOf(r.product_id).product_name}
-        <div class="mono">Inventory ${r.stock_quantity} ≠ 最新流水 stock_after ${r.ledger} · 差异 ${r.diff}</div></div>
+        <div class="mono">库存 ${r.stock_quantity} ≠ 最新流水 ${r.ledger} · 差异 ${r.diff}</div></div>
       ${tag('账本差异', 'bad', true)}
       <button class="btn sm" data-action="open-inv" data-store="${r.store_id}" data-product="${r.product_id}">查看</button>
     </div>`),
     ...batchDiff.map(r => `<div class="acc-row">
       <div class="grow"><b>${storeOf(r.store_id).store_name}</b> · ${productOf(r.product_id).product_name}
-        <div class="mono">Inventory ${r.stock_quantity} ≠ Σ 批次在库 ${r.batchTotal} · 差异 ${r.diff}</div></div>
+        <div class="mono">库存 ${r.stock_quantity} ≠ 批次在库合计 ${r.batchTotal} · 差异 ${r.diff}</div></div>
       ${tag('批次差异', 'bad', true)}
       <button class="btn sm" data-action="open-batch" data-id="${batchesOf(r.store_id, r.product_id)[0].batch_id}">查看批次</button>
     </div>`)
@@ -492,7 +493,7 @@ function renderAnomalies() {
       ${tag('支付差异', 'bad', true)}
       <button class="btn sm" data-action="open-order" data-id="${o.transaction_id}">查看订单</button>
     </div>`;
-  }).join('') : emptyState({ mini: true, title: '支付金额全部一致', desc: '8 条 Payment 记录覆盖 6 笔订单，一单多付金额校验全部通过。' });
+  }).join('') : emptyState({ mini: true, title: '支付金额全部一致', desc: '支付记录均已覆盖订单，一单多付金额校验全部通过。' });
 
   const shiftBody = shiftIssue.length ? shiftIssue.map(sh => {
     const sum = shiftSummaryOf(sh);
@@ -527,18 +528,15 @@ function renderAnomalies() {
       <div class="stat-box"><div class="lbl">供应链待办</div><div class="val">${pendingPo.length}<small>项</small></div></div>
     </div>
 
-    ${accCard('out', 'bad', '!', '断货库存', 'stock_quantity = 0', out.length, outBody, state.anom.out)}
-    ${accCard('low', 'warn', '↓', '低库存库存', 'stock_quantity ≤ replenish_threshold', low.length, lowBody, state.anom.low)}
+    ${accCard('out', 'bad', '!', '断货库存', '库存数量为 0', out.length, outBody, state.anom.out)}
+    ${accCard('low', 'warn', '↓', '低库存库存', '库存不高于补货阈值', low.length, lowBody, state.anom.low)}
     ${accCard('expiry', 'warn', '⌛', '效期预警', '7 天内到期且仍有在库量的批次', expiry.length, expiryBody, state.anom.expiry)}
-    ${accCard('mismatch', 'warn', '¥', '订单金额与明细汇总不一致', 'SalesOrder.total_amount vs Σ SalesDetail.subtotal', mismatch.length, mismatchBody, state.anom.mismatch)}
-    ${accCard('points', 'info', 'P', '会员积分余额不一致 / 无流水', 'Member.total_points vs 最新 PointsChangeLog.balance_after', pIssues.length, pBody, state.anom.points)}
-    ${accCard('ledger', 'info', '⇄', '库存账本 / 批次合计差异', 'InventoryTransaction.stock_after / Σ InventoryBatch.quantity_on_hand', ledger.length + batchDiff.length, ledgerBody, state.anom.ledger)}
-    ${accCard('payment', 'info', '¤', '支付金额与订单不一致', 'Σ Payment.amount vs SalesOrder.total_amount', payIssues.length, payBody, state.anom.payment)}
-    ${accCard('shift', 'info', '⏱', '班次现金差异', 'closing_cash − opening_cash − 现金支付合计', shiftIssue.length, shiftBody, state.anom.shift)}
-    ${accCard('purchase', 'warn', '⇥', '采购未收满', 'Σ received_qty < Σ ordered_qty', pendingPo.length, purchaseBody, state.anom.purchase)}
+    ${accCard('mismatch', 'warn', '¥', '订单金额与明细汇总不一致', '订单金额与明细小计汇总比对', mismatch.length, mismatchBody, state.anom.mismatch)}
+    ${accCard('points', 'info', 'P', '会员积分余额不一致 / 无流水', '会员积分余额与最新流水余额比对', pIssues.length, pBody, state.anom.points)}
+    ${accCard('ledger', 'info', '⇄', '库存账本 / 批次合计差异', '库存流水变动后数量与批次在库合计比对', ledger.length + batchDiff.length, ledgerBody, state.anom.ledger)}
+    ${accCard('payment', 'info', '¤', '支付金额与订单不一致', '支付金额合计与订单金额比对', payIssues.length, payBody, state.anom.payment)}
+    ${accCard('shift', 'info', '⏱', '班次现金差异', '期末现金减期初现金再减现金支付合计', shiftIssue.length, shiftBody, state.anom.shift)}
+    ${accCard('purchase', 'warn', '⇥', '采购未收满', '收货数量小于订货数量', pendingPo.length, purchaseBody, state.anom.purchase)}
 
-    <div class="note" style="margin-top:16px">
-      <b>巡检口径：</b>库存异常基于 Inventory；效期基于 InventoryBatch.expiry_date；金额异常基于 SalesOrder.total_amount 与 SalesDetail.subtotal；积分基于 Member.total_points 与 PointsChangeLog.balance_after；账本基于最新 InventoryTransaction.stock_after；批次基于 Σ quantity_on_hand；支付基于 Σ Payment.amount；现金基于 Shift 期初/期末与现金支付。示例数据中 T20261202001 保留 ¥10.00 偏差用于演示。
-    </div>
   `);
 }

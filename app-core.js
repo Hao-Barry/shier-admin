@@ -1,368 +1,19 @@
 /* =========================================================
-   拾贰 · 数据后台 — 示例数据 / 公共状态 / 基础工具
+   拾贰 · 数据后台 — 公共状态 / 基础工具
    严格使用现有表与字段，不新增业务字段。
    ========================================================= */
 
-const DB = {
-  stores: [
-    { store_id: 'S01', store_name: '拾贰·国贸店', address: '朝阳区建国门外大街1号 1F-08', phone: '010-6500 1201' },
-    { store_id: 'S02', store_name: '拾贰·五道口店', address: '海淀区成府路28号 1F-12', phone: '010-6270 8830' },
-    { store_id: 'S03', store_name: '拾贰·望京店', address: '朝阳区望京街9号 B1-03', phone: '010-6475 2219' }
-  ],
+/* =========================================================
+   拾贰 · 数据后台 — 公共状态 / 基础工具
+   数据由服务端 /api/bootstrap 注入，见 app-api.js。
+   ========================================================= */
 
-  products: [
-    { product_id: 'P01', product_name: '农夫山泉天然水 550ml', category: '饮用水', category_id: 'C01', barcode: '6901234500011', brand: '农夫山泉', spec: '550ml', unit: '瓶', unit_price: 2.00, cost_price: 1.20, shelf_life_hours: 8760, storage_type: '常温', is_fresh_food: 0, status: '在售' },
-    { product_id: 'P02', product_name: '三得利乌龙茶 500ml', category: '饮料', category_id: 'C02', barcode: '6901234500028', brand: '三得利', spec: '500ml', unit: '瓶', unit_price: 5.00, cost_price: 3.20, shelf_life_hours: 8760, storage_type: '常温', is_fresh_food: 0, status: '在售' },
-    { product_id: 'P03', product_name: '元气森林白桃气泡水 480ml', category: '饮料', category_id: 'C02', barcode: '6901234500035', brand: '元气森林', spec: '480ml', unit: '瓶', unit_price: 5.50, cost_price: 3.60, shelf_life_hours: 8760, storage_type: '常温', is_fresh_food: 0, status: '在售' },
-    { product_id: 'P04', product_name: '康师傅红烧牛肉面', category: '方便食品', category_id: 'C03', barcode: '6901234500042', brand: '康师傅', spec: '104g', unit: '桶', unit_price: 4.50, cost_price: 3.00, shelf_life_hours: 4320, storage_type: '常温', is_fresh_food: 0, status: '在售' },
-    { product_id: 'P05', product_name: '乐事原味薯片 70g', category: '休闲零食', category_id: 'C04', barcode: '6901234500059', brand: '乐事', spec: '70g', unit: '袋', unit_price: 6.50, cost_price: 4.30, shelf_life_hours: 2880, storage_type: '常温', is_fresh_food: 0, status: '在售' },
-    { product_id: 'P06', product_name: '奥利奥夹心饼干 97g', category: '休闲零食', category_id: 'C04', barcode: '6901234500066', brand: '奥利奥', spec: '97g', unit: '盒', unit_price: 7.00, cost_price: 4.60, shelf_life_hours: 4320, storage_type: '常温', is_fresh_food: 0, status: '在售' },
-    { product_id: 'P07', product_name: '蒙牛纯牛奶 250ml', category: '乳品', category_id: 'C05', barcode: '6901234500073', brand: '蒙牛', spec: '250ml', unit: '盒', unit_price: 3.50, cost_price: 2.60, shelf_life_hours: 504, storage_type: '冷藏', is_fresh_food: 0, status: '在售' },
-    { product_id: 'P08', product_name: '士力架花生夹心巧克力 51g', category: '糖巧', category_id: 'C06', barcode: '6901234500080', brand: '士力架', spec: '51g', unit: '条', unit_price: 4.50, cost_price: 3.00, shelf_life_hours: 8760, storage_type: '常温', is_fresh_food: 0, status: '在售' },
-    { product_id: 'P09', product_name: '瑞幸挂耳咖啡 10g×5', category: '冲调', category_id: 'C07', barcode: '6901234500097', brand: '瑞幸', spec: '10g×5', unit: '盒', unit_price: 29.90, cost_price: 18.00, shelf_life_hours: 4320, storage_type: '常温', is_fresh_food: 0, status: '在售' },
-    { product_id: 'P10', product_name: '绿箭无糖薄荷糖 34g', category: '糖巧', category_id: 'C06', barcode: '6901234500103', brand: '绿箭', spec: '34g', unit: '瓶', unit_price: 9.90, cost_price: 6.20, shelf_life_hours: 8760, storage_type: '常温', is_fresh_food: 0, status: '在售' }
-  ],
+const DB = {};
 
-  inventory: [
-    { store_id: 'S01', product_id: 'P01', stock_quantity: 8, replenish_threshold: 12 },
-    { store_id: 'S01', product_id: 'P02', stock_quantity: 46, replenish_threshold: 15 },
-    { store_id: 'S01', product_id: 'P03', stock_quantity: 6, replenish_threshold: 10 },
-    { store_id: 'S01', product_id: 'P04', stock_quantity: 32, replenish_threshold: 12 },
-    { store_id: 'S01', product_id: 'P05', stock_quantity: 0, replenish_threshold: 10 },
-    { store_id: 'S01', product_id: 'P06', stock_quantity: 24, replenish_threshold: 8 },
-    { store_id: 'S01', product_id: 'P07', stock_quantity: 40, replenish_threshold: 15 },
-    { store_id: 'S01', product_id: 'P08', stock_quantity: 18, replenish_threshold: 10 },
-    { store_id: 'S01', product_id: 'P09', stock_quantity: 9, replenish_threshold: 6 },
-    { store_id: 'S01', product_id: 'P10', stock_quantity: 14, replenish_threshold: 8 },
-
-    { store_id: 'S02', product_id: 'P01', stock_quantity: 30, replenish_threshold: 12 },
-    { store_id: 'S02', product_id: 'P02', stock_quantity: 9, replenish_threshold: 14 },
-    { store_id: 'S02', product_id: 'P03', stock_quantity: 22, replenish_threshold: 12 },
-    { store_id: 'S02', product_id: 'P04', stock_quantity: 18, replenish_threshold: 12 },
-    { store_id: 'S02', product_id: 'P05', stock_quantity: 26, replenish_threshold: 10 },
-    { store_id: 'S02', product_id: 'P06', stock_quantity: 12, replenish_threshold: 8 },
-    { store_id: 'S02', product_id: 'P07', stock_quantity: 36, replenish_threshold: 15 },
-    { store_id: 'S02', product_id: 'P08', stock_quantity: 15, replenish_threshold: 10 },
-    { store_id: 'S02', product_id: 'P09', stock_quantity: 8, replenish_threshold: 6 },
-    { store_id: 'S02', product_id: 'P10', stock_quantity: 4, replenish_threshold: 10 },
-
-    { store_id: 'S03', product_id: 'P01', stock_quantity: 42, replenish_threshold: 12 },
-    { store_id: 'S03', product_id: 'P02', stock_quantity: 38, replenish_threshold: 14 },
-    { store_id: 'S03', product_id: 'P03', stock_quantity: 30, replenish_threshold: 12 },
-    { store_id: 'S03', product_id: 'P04', stock_quantity: 25, replenish_threshold: 12 },
-    { store_id: 'S03', product_id: 'P05', stock_quantity: 20, replenish_threshold: 10 },
-    { store_id: 'S03', product_id: 'P06', stock_quantity: 16, replenish_threshold: 8 },
-    { store_id: 'S03', product_id: 'P07', stock_quantity: 28, replenish_threshold: 15 },
-    { store_id: 'S03', product_id: 'P08', stock_quantity: 3, replenish_threshold: 10 },
-    { store_id: 'S03', product_id: 'P09', stock_quantity: 7, replenish_threshold: 6 },
-    { store_id: 'S03', product_id: 'P10', stock_quantity: 21, replenish_threshold: 8 }
-  ],
-
-  memberLevels: [
-    { level_id: 'L1', level_name: '普通会员', min_points: 0, discount_rate: 1.00, points_rate: 1.00, benefits: '消费积分' },
-    { level_id: 'L2', level_name: '银卡会员', min_points: 200, discount_rate: 0.98, points_rate: 1.20, benefits: '消费 98 折，积分 1.2 倍' },
-    { level_id: 'L3', level_name: '金卡会员', min_points: 1000, discount_rate: 0.95, points_rate: 1.50, benefits: '消费 95 折，积分 1.5 倍' }
-  ],
-
-  members: [
-    { member_id: 'M001', member_no: 'M20250312001', name: '张伟', phone: '138****2210', register_date: '2025-03-12', total_points: 31, level_id: 'L1', registered_store_id: 'S01', status: '正常' },
-    { member_id: 'M002', member_no: 'M20250608002', name: '李娜', phone: '139****8821', register_date: '2025-06-08', total_points: 268, level_id: 'L2', registered_store_id: 'S02', status: '正常' },
-    { member_id: 'M003', member_no: 'M20250821003', name: '王磊', phone: '137****5533', register_date: '2025-08-21', total_points: 145, level_id: 'L1', registered_store_id: 'S03', status: '正常' },
-    { member_id: 'M004', member_no: 'M20250915004', name: '陈静', phone: '136****9902', register_date: '2025-09-15', total_points: 96, level_id: 'L1', registered_store_id: 'S01', status: '正常' },
-    { member_id: 'M005', member_no: 'M20251102005', name: '刘洋', phone: '135****4477', register_date: '2025-11-02', total_points: 12, level_id: 'L1', registered_store_id: 'S03', status: '正常' }
-  ],
-
-  orders: [
-    { transaction_id: 'T20261203001', store_id: 'S01', member_id: 'M001', shift_id: 1, cashier_id: 'E003', channel: '门店POS', business_date: '2026-12-03', transaction_time: '2026-12-03 09:12:34', item_amount: 220.00, discount_amount: 0.00, total_amount: 220.00, paid_amount: 220.00, change_amount: 0.00, order_status: '已完成' },
-    { transaction_id: 'T20261203002', store_id: 'S02', member_id: 'M002', shift_id: 2, cashier_id: 'E004', channel: '门店POS', business_date: '2026-12-03', transaction_time: '2026-12-03 08:45:10', item_amount: 120.00, discount_amount: 0.00, total_amount: 120.00, paid_amount: 120.00, change_amount: 0.00, order_status: '已完成' },
-    { transaction_id: 'T20261202001', store_id: 'S03', member_id: 'M003', shift_id: 3, cashier_id: 'E006', channel: '门店POS', business_date: '2026-12-02', transaction_time: '2026-12-02 21:03:55', item_amount: 440.00, discount_amount: 0.00, total_amount: 450.00, paid_amount: 500.00, change_amount: 50.00, order_status: '已完成' },
-    { transaction_id: 'T20261202002', store_id: 'S01', member_id: 'M004', shift_id: 4, cashier_id: 'E002', channel: '门店POS', business_date: '2026-12-02', transaction_time: '2026-12-02 19:22:08', item_amount: 500.00, discount_amount: 0.00, total_amount: 500.00, paid_amount: 500.00, change_amount: 0.00, order_status: '已完成' },
-    { transaction_id: 'T20261128001', store_id: 'S03', member_id: 'M001', shift_id: 5, cashier_id: 'E005', channel: '门店POS', business_date: '2026-11-28', transaction_time: '2026-11-28 12:30:41', item_amount: 120.00, discount_amount: 0.00, total_amount: 120.00, paid_amount: 120.00, change_amount: 0.00, order_status: '已完成' },
-    { transaction_id: 'T20261201001', store_id: 'S02', member_id: 'M002', shift_id: 6, cashier_id: 'E007', channel: '门店POS', business_date: '2026-12-01', transaction_time: '2026-12-01 17:08:19', item_amount: 180.00, discount_amount: 0.00, total_amount: 180.00, paid_amount: 180.00, change_amount: 0.00, order_status: '已完成' }
-  ],
-
-  details: [
-    { detail_id: 'D001', transaction_id: 'T20261203001', product_id: 'P09', quantity: 6, deal_price: 30.00, subtotal: 180.00 },
-    { detail_id: 'D002', transaction_id: 'T20261203001', product_id: 'P02', quantity: 8, deal_price: 5.00, subtotal: 40.00 },
-    { detail_id: 'D003', transaction_id: 'T20261203002', product_id: 'P05', quantity: 8, deal_price: 6.50, subtotal: 52.00 },
-    { detail_id: 'D004', transaction_id: 'T20261203002', product_id: 'P01', quantity: 34, deal_price: 2.00, subtotal: 68.00 },
-    { detail_id: 'D005', transaction_id: 'T20261202001', product_id: 'P09', quantity: 10, deal_price: 30.00, subtotal: 300.00 },
-    { detail_id: 'D006', transaction_id: 'T20261202001', product_id: 'P07', quantity: 40, deal_price: 3.50, subtotal: 140.00 },
-    { detail_id: 'D007', transaction_id: 'T20261202002', product_id: 'P09', quantity: 10, deal_price: 30.00, subtotal: 300.00 },
-    { detail_id: 'D008', transaction_id: 'T20261202002', product_id: 'P02', quantity: 40, deal_price: 5.00, subtotal: 200.00 },
-    { detail_id: 'D009', transaction_id: 'T20261128001', product_id: 'P02', quantity: 12, deal_price: 5.00, subtotal: 60.00 },
-    { detail_id: 'D010', transaction_id: 'T20261128001', product_id: 'P01', quantity: 30, deal_price: 2.00, subtotal: 60.00 },
-    { detail_id: 'D011', transaction_id: 'T20261201001', product_id: 'P03', quantity: 20, deal_price: 5.50, subtotal: 110.00 },
-    { detail_id: 'D012', transaction_id: 'T20261201001', product_id: 'P06', quantity: 10, deal_price: 7.00, subtotal: 70.00 }
-  ],
-
-  points: [
-    { change_id: 'C001', member_id: 'M003', transaction_id: 'T20261202001', change_points: 45, change_type: '消费获得', change_time: '2026-12-02 21:04:10', balance_after: 145 },
-    { change_id: 'C002', member_id: 'M002', transaction_id: 'T20261201001', change_points: 18, change_type: '消费获得', change_time: '2026-12-01 17:09:02', balance_after: 286 },
-    { change_id: 'C003', member_id: 'M002', transaction_id: null, change_points: -30, change_type: '积分兑换', change_time: '2026-12-02 09:00:00', balance_after: 256 },
-    { change_id: 'C004', member_id: 'M002', transaction_id: 'T20261203002', change_points: 12, change_type: '消费获得', change_time: '2026-12-03 08:46:22', balance_after: 268 },
-    { change_id: 'C005', member_id: 'M001', transaction_id: 'T20261128001', change_points: 12, change_type: '消费获得', change_time: '2026-11-28 12:31:05', balance_after: 24 },
-    { change_id: 'C006', member_id: 'M001', transaction_id: null, change_points: -15, change_type: '积分兑换', change_time: '2026-12-01 10:15:44', balance_after: 9 },
-    { change_id: 'C007', member_id: 'M001', transaction_id: 'T20261203001', change_points: 22, change_type: '消费获得', change_time: '2026-12-03 09:13:40', balance_after: 31 },
-    { change_id: 'C008', member_id: 'M004', transaction_id: null, change_points: 46, change_type: '活动奖励', change_time: '2026-11-15 14:20:11', balance_after: 46 },
-    { change_id: 'C009', member_id: 'M004', transaction_id: 'T20261202002', change_points: 50, change_type: '消费获得', change_time: '2026-12-02 19:23:00', balance_after: 96 }
-  ],
-
-  suppliers: [
-    { supplier_id: 'SUP001', supplier_name: '北京鲜达供应链有限公司', contact_name: '刘畅', phone: '010-88001100', address: '北京市朝阳区物流园 3 号库', settlement_type: '账期', lead_time_days: 1, status: '合作中' },
-    { supplier_id: 'SUP002', supplier_name: '华北乳品配送中心', contact_name: '王敏', phone: '010-66002200', address: '北京市顺义区冷链园 A2', settlement_type: '账期', lead_time_days: 1, status: '合作中' },
-    { supplier_id: 'SUP003', supplier_name: '统一食品华北经销', contact_name: '陈松', phone: '010-77003300', address: '北京市通州区食品城 12 号', settlement_type: '现结', lead_time_days: 2, status: '合作中' }
-  ],
-
-  productSuppliers: [
-    { product_id: 'P01', supplier_id: 'SUP001', supply_price: 1.20, min_order_qty: 24, is_primary: 1 },
-    { product_id: 'P05', supplier_id: 'SUP001', supply_price: 4.30, min_order_qty: 12, is_primary: 1 },
-    { product_id: 'P10', supplier_id: 'SUP001', supply_price: 6.20, min_order_qty: 12, is_primary: 1 },
-    { product_id: 'P07', supplier_id: 'SUP002', supply_price: 2.60, min_order_qty: 24, is_primary: 1 },
-    { product_id: 'P02', supplier_id: 'SUP003', supply_price: 3.20, min_order_qty: 12, is_primary: 1 },
-    { product_id: 'P03', supplier_id: 'SUP003', supply_price: 3.60, min_order_qty: 12, is_primary: 1 },
-    { product_id: 'P04', supplier_id: 'SUP003', supply_price: 3.00, min_order_qty: 12, is_primary: 1 },
-    { product_id: 'P06', supplier_id: 'SUP003', supply_price: 4.60, min_order_qty: 12, is_primary: 1 },
-    { product_id: 'P08', supplier_id: 'SUP003', supply_price: 3.00, min_order_qty: 12, is_primary: 1 },
-    { product_id: 'P09', supplier_id: 'SUP003', supply_price: 18.00, min_order_qty: 6, is_primary: 1 }
-  ],
-
-  shifts: [
-    { shift_id: 1, shift_no: 'SH-S01-20261203-AM', store_id: 'S01', employee_id: 'E003', business_date: '2026-12-03', start_at: '2026-12-03 08:00:00', end_at: null, opening_cash: 500.00, closing_cash: null, deposit_amount: null, status: '进行中' },
-    { shift_id: 2, shift_no: 'SH-S02-20261203-AM', store_id: 'S02', employee_id: 'E004', business_date: '2026-12-03', start_at: '2026-12-03 08:00:00', end_at: null, opening_cash: 500.00, closing_cash: null, deposit_amount: null, status: '进行中' },
-    { shift_id: 3, shift_no: 'SH-S03-20261202-PM', store_id: 'S03', employee_id: 'E006', business_date: '2026-12-02', start_at: '2026-12-02 16:00:00', end_at: '2026-12-02 22:00:00', opening_cash: 800.00, closing_cash: 1250.00, deposit_amount: 450.00, status: '已交班' },
-    { shift_id: 4, shift_no: 'SH-S01-20261202-PM', store_id: 'S01', employee_id: 'E002', business_date: '2026-12-02', start_at: '2026-12-02 16:00:00', end_at: '2026-12-02 22:00:00', opening_cash: 600.00, closing_cash: 650.00, deposit_amount: 50.00, status: '已对账' },
-    { shift_id: 5, shift_no: 'SH-S03-20261128-AM', store_id: 'S03', employee_id: 'E005', business_date: '2026-11-28', start_at: '2026-11-28 08:00:00', end_at: '2026-11-28 16:00:00', opening_cash: 500.00, closing_cash: 620.00, deposit_amount: 120.00, status: '已对账' },
-    { shift_id: 6, shift_no: 'SH-S02-20261201-PM', store_id: 'S02', employee_id: 'E007', business_date: '2026-12-01', start_at: '2026-12-01 14:00:00', end_at: '2026-12-01 22:00:00', opening_cash: 600.00, closing_cash: 630.00, deposit_amount: 30.00, status: '已对账' }
-  ],
-
-  batches: [
-    { batch_id: 1, store_id: 'S01', product_id: 'P07', batch_no: 'B-P07-S01-20261124', production_date: '2026-11-24', expiry_date: '2026-12-10', received_at: '2026-11-25 07:00:00', quantity_on_hand: 40, unit_cost: 2.60, status: '正常' },
-    { batch_id: 2, store_id: 'S02', product_id: 'P07', batch_no: 'B-P07-S02-20261124', production_date: '2026-11-24', expiry_date: '2026-12-11', received_at: '2026-11-25 06:40:00', quantity_on_hand: 36, unit_cost: 2.60, status: '正常' },
-    { batch_id: 3, store_id: 'S03', product_id: 'P07', batch_no: 'B-P07-S03-20261126', production_date: '2026-11-26', expiry_date: '2026-12-05', received_at: '2026-11-26 20:30:00', quantity_on_hand: 8, unit_cost: 2.60, status: '临期' },
-    { batch_id: 4, store_id: 'S03', product_id: 'P07', batch_no: 'B-P07-S03-20261202', production_date: '2026-12-01', expiry_date: '2026-12-09', received_at: '2026-12-02 06:10:00', quantity_on_hand: 20, unit_cost: 2.60, status: '正常' },
-    { batch_id: 5, store_id: 'S01', product_id: 'P05', batch_no: 'B-P05-S01-20261101', production_date: '2026-11-01', expiry_date: '2026-12-02', received_at: '2026-11-02 07:00:00', quantity_on_hand: 0, unit_cost: 4.30, status: '已过期' }
-  ],
-
-  payments: [
-    { payment_id: 1, transaction_id: 'T20261203001', payment_method: '微信', amount: 220.00, status: '成功', trade_no: 'WX202612030001', paid_at: '2026-12-03 09:12:40' },
-    { payment_id: 2, transaction_id: 'T20261203002', payment_method: '支付宝', amount: 120.00, status: '成功', trade_no: 'ALI202612030002', paid_at: '2026-12-03 08:45:15' },
-    { payment_id: 3, transaction_id: 'T20261202001', payment_method: '现金', amount: 450.00, status: '成功', trade_no: null, paid_at: '2026-12-02 21:04:02' },
-    { payment_id: 4, transaction_id: 'T20261202002', payment_method: '微信', amount: 450.00, status: '成功', trade_no: 'WX202612020003', paid_at: '2026-12-02 19:22:14' },
-    { payment_id: 5, transaction_id: 'T20261202002', payment_method: '现金', amount: 50.00, status: '成功', trade_no: null, paid_at: '2026-12-02 19:22:14' },
-    { payment_id: 6, transaction_id: 'T20261128001', payment_method: '现金', amount: 120.00, status: '成功', trade_no: null, paid_at: '2026-11-28 12:30:50' },
-    { payment_id: 7, transaction_id: 'T20261201001', payment_method: '银行卡', amount: 150.00, status: '成功', trade_no: 'POS202612010004', paid_at: '2026-12-01 17:08:25' },
-    { payment_id: 8, transaction_id: 'T20261201001', payment_method: '现金', amount: 30.00, status: '成功', trade_no: null, paid_at: '2026-12-01 17:08:25' }
-  ],
-
-  promotions: [
-    { promotion_id: 'PR01', promotion_name: '临期鲜奶 7 折', promotion_type: '临期特价', start_at: '2026-12-03 00:00:00', end_at: '2026-12-05 23:59:59', scope: '指定门店', priority: 10, status: '生效', rule_json: '{"discount_rate":0.7,"expiry_within_days":3}', description: '望京店临期蒙牛纯牛奶折扣出清', created_by: 'E001' },
-    { promotion_id: 'PR02', promotion_name: '挂耳咖啡第二件半价', promotion_type: '第二件半价', start_at: '2026-12-01 00:00:00', end_at: '2026-12-31 23:59:59', scope: '指定商品', priority: 50, status: '生效', rule_json: '{"second_half":true}', description: '同笔订单第 2 件按 5 折', created_by: 'E001' }
-  ],
-
-  promotionStores: [
-    { promotion_id: 'PR01', store_id: 'S03' }
-  ],
-
-  promotionProducts: [
-    { promotion_id: 'PR01', product_id: 'P07', promotion_price: 2.45 },
-    { promotion_id: 'PR02', product_id: 'P09', promotion_price: null }
-  ],
-
-  coupons: [
-    { coupon_id: 'CUP001', coupon_name: '满 50 减 5 元券', coupon_type: '满减', face_value: 5.00, min_spend: 50.00, total_qty: 100, issued_qty: 1, valid_from: '2026-12-01', valid_to: '2026-12-31', status: '启用' },
-    { coupon_id: 'CUP002', coupon_name: '挂耳咖啡兑换券', coupon_type: '兑换', face_value: 29.90, min_spend: 0.00, total_qty: 50, issued_qty: 1, valid_from: '2026-12-01', valid_to: '2027-01-31', status: '启用' }
-  ],
-
-  memberCoupons: [
-    { member_coupon_id: 1, coupon_id: 'CUP001', member_id: 'M001', issued_at: '2026-12-01 10:00:00', used_at: null, status: '未使用' },
-    { member_coupon_id: 2, coupon_id: 'CUP002', member_id: 'M002', issued_at: '2026-12-02 11:00:00', used_at: null, status: '未使用' }
-  ],
-
-  orderPromotions: [],
-
-  purchaseOrders: [
-    { purchase_id: 1, purchase_no: 'PO20261203001', store_id: 'S01', supplier_id: 'SUP001', order_date: '2026-12-03 07:00:00', expected_date: '2026-12-04', status: '已下单', total_amount: 252.00, created_by: 'E002', approved_by: 'E001', remark: '矿泉水与薯片补货' },
-    { purchase_id: 2, purchase_no: 'PO20261201002', store_id: 'S03', supplier_id: 'SUP002', order_date: '2026-12-01 18:00:00', expected_date: '2026-12-02', status: '已收货', total_amount: 156.00, created_by: 'E005', approved_by: 'E001', remark: '鲜奶日配' }
-  ],
-
-  purchaseOrderItems: [
-    { po_item_id: 1, purchase_id: 1, product_id: 'P01', ordered_qty: 60, received_qty: 0, unit_cost: 1.20, amount: 72.00 },
-    { po_item_id: 2, purchase_id: 1, product_id: 'P05', ordered_qty: 40, received_qty: 0, unit_cost: 4.50, amount: 180.00 },
-    { po_item_id: 3, purchase_id: 2, product_id: 'P07', ordered_qty: 60, received_qty: 60, unit_cost: 2.60, amount: 156.00 }
-  ],
-
-  goodsReceipts: [
-    { receipt_id: 1, receipt_no: 'GR20261202001', purchase_id: 2, store_id: 'S03', supplier_id: 'SUP002', received_at: '2026-12-02 06:10:00', received_by: 'E005', status: '已入库', remark: '冷藏车到货，温度 4℃' }
-  ],
-
-  goodsReceiptItems: [
-    { receipt_item_id: 1, receipt_id: 1, po_item_id: 3, product_id: 'P07', batch_no: 'B-P07-S03-20261202', production_date: '2026-12-01', expiry_date: '2026-12-09', quantity: 60, unit_cost: 2.60, temperature_zone: '冷藏' }
-  ],
-
-  deliveries: [
-    { delivery_id: 1, delivery_no: 'DL20261204001', store_id: 'S01', supplier_id: 'SUP001', delivery_date: '2026-12-04', temperature_zone: '常温', status: '计划', arrived_at: null },
-    { delivery_id: 2, delivery_no: 'DL20261202001', store_id: 'S03', supplier_id: 'SUP002', delivery_date: '2026-12-02', temperature_zone: '冷藏', status: '已送达', arrived_at: '2026-12-02 06:05:00' }
-  ],
-
-  deliveryItems: [
-    { delivery_item_id: 1, delivery_id: 1, purchase_id: 1, product_id: 'P01', quantity: 60 },
-    { delivery_item_id: 2, delivery_id: 1, purchase_id: 1, product_id: 'P05', quantity: 40 },
-    { delivery_item_id: 3, delivery_id: 2, purchase_id: 2, product_id: 'P07', quantity: 60 }
-  ],
-
-  inventoryTransactions: [
-    { movement_id: 1, store_id: 'S01', product_id: 'P01', batch_id: null, change_type: '期初导入', quantity_change: 8, stock_after: 8, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 2, store_id: 'S01', product_id: 'P02', batch_id: null, change_type: '期初导入', quantity_change: 94, stock_after: 94, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 3, store_id: 'S01', product_id: 'P03', batch_id: null, change_type: '期初导入', quantity_change: 6, stock_after: 6, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 4, store_id: 'S01', product_id: 'P04', batch_id: null, change_type: '期初导入', quantity_change: 32, stock_after: 32, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 5, store_id: 'S01', product_id: 'P05', batch_id: 5, change_type: '期初导入', quantity_change: 10, stock_after: 10, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 6, store_id: 'S01', product_id: 'P06', batch_id: null, change_type: '期初导入', quantity_change: 24, stock_after: 24, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 7, store_id: 'S01', product_id: 'P07', batch_id: null, change_type: '期初导入', quantity_change: 40, stock_after: 40, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 8, store_id: 'S01', product_id: 'P08', batch_id: null, change_type: '期初导入', quantity_change: 18, stock_after: 18, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 9, store_id: 'S01', product_id: 'P09', batch_id: null, change_type: '期初导入', quantity_change: 25, stock_after: 25, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 10, store_id: 'S01', product_id: 'P10', batch_id: null, change_type: '期初导入', quantity_change: 14, stock_after: 14, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 11, store_id: 'S02', product_id: 'P01', batch_id: null, change_type: '期初导入', quantity_change: 64, stock_after: 64, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 12, store_id: 'S02', product_id: 'P02', batch_id: null, change_type: '期初导入', quantity_change: 9, stock_after: 9, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 13, store_id: 'S02', product_id: 'P03', batch_id: null, change_type: '期初导入', quantity_change: 42, stock_after: 42, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 14, store_id: 'S02', product_id: 'P04', batch_id: null, change_type: '期初导入', quantity_change: 18, stock_after: 18, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 15, store_id: 'S02', product_id: 'P05', batch_id: null, change_type: '期初导入', quantity_change: 34, stock_after: 34, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 16, store_id: 'S02', product_id: 'P06', batch_id: null, change_type: '期初导入', quantity_change: 22, stock_after: 22, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 17, store_id: 'S02', product_id: 'P07', batch_id: 2, change_type: '期初导入', quantity_change: 36, stock_after: 36, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 18, store_id: 'S02', product_id: 'P08', batch_id: null, change_type: '期初导入', quantity_change: 15, stock_after: 15, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 19, store_id: 'S02', product_id: 'P09', batch_id: null, change_type: '期初导入', quantity_change: 8, stock_after: 8, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 20, store_id: 'S02', product_id: 'P10', batch_id: null, change_type: '期初导入', quantity_change: 4, stock_after: 4, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 21, store_id: 'S03', product_id: 'P01', batch_id: null, change_type: '期初导入', quantity_change: 72, stock_after: 72, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 22, store_id: 'S03', product_id: 'P02', batch_id: null, change_type: '期初导入', quantity_change: 50, stock_after: 50, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 23, store_id: 'S03', product_id: 'P03', batch_id: null, change_type: '期初导入', quantity_change: 30, stock_after: 30, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 24, store_id: 'S03', product_id: 'P04', batch_id: null, change_type: '期初导入', quantity_change: 25, stock_after: 25, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 25, store_id: 'S03', product_id: 'P05', batch_id: null, change_type: '期初导入', quantity_change: 20, stock_after: 20, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 26, store_id: 'S03', product_id: 'P06', batch_id: null, change_type: '期初导入', quantity_change: 16, stock_after: 16, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 27, store_id: 'S03', product_id: 'P07', batch_id: 3, change_type: '期初导入', quantity_change: 8, stock_after: 8, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 28, store_id: 'S03', product_id: 'P08', batch_id: null, change_type: '期初导入', quantity_change: 3, stock_after: 3, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 29, store_id: 'S03', product_id: 'P09', batch_id: null, change_type: '期初导入', quantity_change: 17, stock_after: 17, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 30, store_id: 'S03', product_id: 'P10', batch_id: null, change_type: '期初导入', quantity_change: 21, stock_after: 21, reference_type: 'Opening', reference_id: 'OPEN-20261127', operator_id: 'E001', remark: '期初库存导入', created_at: '2026-11-27 00:00:00' },
-    { movement_id: 31, store_id: 'S03', product_id: 'P02', batch_id: null, change_type: '销售出库', quantity_change: -12, stock_after: 38, reference_type: 'SalesDetail', reference_id: 'D009', operator_id: 'E005', remark: 'T20261128001', created_at: '2026-11-28 12:30:41' },
-    { movement_id: 32, store_id: 'S03', product_id: 'P01', batch_id: null, change_type: '销售出库', quantity_change: -30, stock_after: 42, reference_type: 'SalesDetail', reference_id: 'D010', operator_id: 'E005', remark: 'T20261128001', created_at: '2026-11-28 12:30:41' },
-    { movement_id: 33, store_id: 'S02', product_id: 'P03', batch_id: null, change_type: '销售出库', quantity_change: -20, stock_after: 22, reference_type: 'SalesDetail', reference_id: 'D011', operator_id: 'E007', remark: 'T20261201001', created_at: '2026-12-01 17:08:19' },
-    { movement_id: 34, store_id: 'S02', product_id: 'P06', batch_id: null, change_type: '销售出库', quantity_change: -10, stock_after: 12, reference_type: 'SalesDetail', reference_id: 'D012', operator_id: 'E007', remark: 'T20261201001', created_at: '2026-12-01 17:08:19' },
-    { movement_id: 35, store_id: 'S01', product_id: 'P09', batch_id: null, change_type: '销售出库', quantity_change: -10, stock_after: 15, reference_type: 'SalesDetail', reference_id: 'D007', operator_id: 'E002', remark: 'T20261202002', created_at: '2026-12-02 19:22:08' },
-    { movement_id: 36, store_id: 'S01', product_id: 'P02', batch_id: null, change_type: '销售出库', quantity_change: -40, stock_after: 54, reference_type: 'SalesDetail', reference_id: 'D008', operator_id: 'E002', remark: 'T20261202002', created_at: '2026-12-02 19:22:08' },
-    { movement_id: 37, store_id: 'S03', product_id: 'P09', batch_id: null, change_type: '销售出库', quantity_change: -10, stock_after: 7, reference_type: 'SalesDetail', reference_id: 'D005', operator_id: 'E006', remark: 'T20261202001', created_at: '2026-12-02 21:03:55' },
-    { movement_id: 38, store_id: 'S03', product_id: 'P07', batch_id: 4, change_type: '销售出库', quantity_change: -40, stock_after: 28, reference_type: 'SalesDetail', reference_id: 'D006', operator_id: 'E006', remark: 'T20261202001', created_at: '2026-12-02 21:03:55' },
-    { movement_id: 39, store_id: 'S02', product_id: 'P05', batch_id: null, change_type: '销售出库', quantity_change: -8, stock_after: 26, reference_type: 'SalesDetail', reference_id: 'D003', operator_id: 'E004', remark: 'T20261203002', created_at: '2026-12-03 08:45:10' },
-    { movement_id: 40, store_id: 'S02', product_id: 'P01', batch_id: null, change_type: '销售出库', quantity_change: -34, stock_after: 30, reference_type: 'SalesDetail', reference_id: 'D004', operator_id: 'E004', remark: 'T20261203002', created_at: '2026-12-03 08:45:10' },
-    { movement_id: 41, store_id: 'S01', product_id: 'P09', batch_id: null, change_type: '销售出库', quantity_change: -6, stock_after: 9, reference_type: 'SalesDetail', reference_id: 'D001', operator_id: 'E003', remark: 'T20261203001', created_at: '2026-12-03 09:12:34' },
-    { movement_id: 42, store_id: 'S01', product_id: 'P02', batch_id: null, change_type: '销售出库', quantity_change: -8, stock_after: 46, reference_type: 'SalesDetail', reference_id: 'D002', operator_id: 'E003', remark: 'T20261203001', created_at: '2026-12-03 09:12:34' },
-    { movement_id: 43, store_id: 'S03', product_id: 'P07', batch_id: 4, change_type: '采购入库', quantity_change: 60, stock_after: 68, reference_type: 'GoodsReceipt', reference_id: 'GR20261202001', operator_id: 'E005', remark: '鲜奶日配 60 盒', created_at: '2026-12-02 06:10:00' },
-    { movement_id: 44, store_id: 'S01', product_id: 'P05', batch_id: 5, change_type: '报损', quantity_change: -10, stock_after: 0, reference_type: 'WasteRecord', reference_id: '1', operator_id: 'E003', remark: '过期整批报损', created_at: '2026-12-03 08:10:00' }
-  ],
-
-  inventoryCounts: [
-    { count_id: 1, count_no: 'IC-S01-20261203', store_id: 'S01', count_date: '2026-12-03 07:30:00', status: '已确认', created_by: 'E002', confirmed_by: 'E002', confirmed_at: '2026-12-03 08:05:00', remark: '早班重点单品盘点' }
-  ],
-
-  inventoryCountItems: [
-    { count_item_id: 1, count_id: 1, product_id: 'P01', system_qty: 8, counted_qty: 8, difference: 0, reason: null },
-    { count_item_id: 2, count_id: 1, product_id: 'P05', system_qty: 10, counted_qty: 10, difference: 0, reason: '盘点时为 10，随后整批过期报损' },
-    { count_item_id: 3, count_id: 1, product_id: 'P09', system_qty: 9, counted_qty: 9, difference: 0, reason: null }
-  ],
-
-  stockTransfers: [
-    { transfer_id: 1, transfer_no: 'TR20261203001', from_store_id: 'S02', to_store_id: 'S03', status: '申请', requested_by: 'E004', approved_by: null, transfer_time: null, remark: '五道口店饼干库存偏高，申请调拨 5 盒至望京店' }
-  ],
-
-  stockTransferItems: [
-    { transfer_item_id: 1, transfer_id: 1, product_id: 'P06', quantity: 5 }
-  ],
-
-  wasteRecords: [
-    { waste_id: 1, store_id: 'S01', product_id: 'P05', batch_id: 5, quantity: 10, reason: '过期', waste_amount: 65.00, operator_id: 'E003', created_at: '2026-12-03 08:10:00' }
-  ],
-
-  roles: [
-    { role_id: 'R01', role_name: 'HQ_ADMIN', description: '总部管理员：全部门店、全部数据与配置权限', is_system: 1 },
-    { role_id: 'R02', role_name: 'STORE_MANAGER', description: '店长：本店经营、库存调整、退货与订货', is_system: 1 },
-    { role_id: 'R03', role_name: 'CASHIER', description: '店员：本店收银与只读查询', is_system: 1 },
-    { role_id: 'R04', role_name: 'FINANCE', description: '财务 / 数据查看者：全部门店只读与对账', is_system: 1 }
-  ],
-
-  permissions: [
-    { permission_id: 'P_DASHBOARD_VIEW', permission_name: '查看总览驾驶舱', module: 'dashboard' },
-    { permission_id: 'P_STORE_VIEW', permission_name: '查看门店', module: 'store' },
-    { permission_id: 'P_PRODUCT_MANAGE', permission_name: '维护商品与价格', module: 'product' },
-    { permission_id: 'P_INVENTORY_VIEW', permission_name: '查看库存', module: 'inventory' },
-    { permission_id: 'P_INVENTORY_ADJUST', permission_name: '调整库存 / 盘点 / 报损', module: 'inventory' },
-    { permission_id: 'P_ORDER_VIEW', permission_name: '查看销售订单', module: 'order' },
-    { permission_id: 'P_ORDER_REFUND', permission_name: '处理退货退款', module: 'order' },
-    { permission_id: 'P_MEMBER_VIEW', permission_name: '查看会员与积分', module: 'member' },
-    { permission_id: 'P_MEMBER_POINTS_ADJUST', permission_name: '人工调整积分', module: 'member' },
-    { permission_id: 'P_ANALYTICS_VIEW', permission_name: '查看数据分析', module: 'analytics' },
-    { permission_id: 'P_PURCHASE_MANAGE', permission_name: '订货与收货', module: 'purchase' },
-    { permission_id: 'P_PROMOTION_MANAGE', permission_name: '维护促销与优惠券', module: 'promotion' },
-    { permission_id: 'P_EMPLOYEE_MANAGE', permission_name: '维护员工与角色', module: 'system' },
-    { permission_id: 'P_AUDIT_VIEW', permission_name: '查看审计日志', module: 'system' }
-  ],
-
-  rolePermissions: [
-    { role_id: 'R01', permission_id: 'P_DASHBOARD_VIEW' }, { role_id: 'R01', permission_id: 'P_STORE_VIEW' },
-    { role_id: 'R01', permission_id: 'P_PRODUCT_MANAGE' }, { role_id: 'R01', permission_id: 'P_INVENTORY_VIEW' },
-    { role_id: 'R01', permission_id: 'P_INVENTORY_ADJUST' }, { role_id: 'R01', permission_id: 'P_ORDER_VIEW' },
-    { role_id: 'R01', permission_id: 'P_ORDER_REFUND' }, { role_id: 'R01', permission_id: 'P_MEMBER_VIEW' },
-    { role_id: 'R01', permission_id: 'P_MEMBER_POINTS_ADJUST' }, { role_id: 'R01', permission_id: 'P_ANALYTICS_VIEW' },
-    { role_id: 'R01', permission_id: 'P_PURCHASE_MANAGE' }, { role_id: 'R01', permission_id: 'P_PROMOTION_MANAGE' },
-    { role_id: 'R01', permission_id: 'P_EMPLOYEE_MANAGE' }, { role_id: 'R01', permission_id: 'P_AUDIT_VIEW' },
-    { role_id: 'R02', permission_id: 'P_DASHBOARD_VIEW' }, { role_id: 'R02', permission_id: 'P_STORE_VIEW' },
-    { role_id: 'R02', permission_id: 'P_INVENTORY_VIEW' }, { role_id: 'R02', permission_id: 'P_INVENTORY_ADJUST' },
-    { role_id: 'R02', permission_id: 'P_ORDER_VIEW' }, { role_id: 'R02', permission_id: 'P_ORDER_REFUND' },
-    { role_id: 'R02', permission_id: 'P_MEMBER_VIEW' }, { role_id: 'R02', permission_id: 'P_ANALYTICS_VIEW' },
-    { role_id: 'R02', permission_id: 'P_PURCHASE_MANAGE' },
-    { role_id: 'R03', permission_id: 'P_DASHBOARD_VIEW' }, { role_id: 'R03', permission_id: 'P_INVENTORY_VIEW' },
-    { role_id: 'R03', permission_id: 'P_ORDER_VIEW' }, { role_id: 'R03', permission_id: 'P_MEMBER_VIEW' },
-    { role_id: 'R04', permission_id: 'P_DASHBOARD_VIEW' }, { role_id: 'R04', permission_id: 'P_STORE_VIEW' },
-    { role_id: 'R04', permission_id: 'P_INVENTORY_VIEW' }, { role_id: 'R04', permission_id: 'P_ORDER_VIEW' },
-    { role_id: 'R04', permission_id: 'P_MEMBER_VIEW' }, { role_id: 'R04', permission_id: 'P_ANALYTICS_VIEW' },
-    { role_id: 'R04', permission_id: 'P_AUDIT_VIEW' }
-  ],
-
-  employees: [
-    { employee_id: 'E001', employee_no: 'HQ0001', employee_name: '林一', phone: '13800000001', store_id: null, role_id: 'R01', hire_date: '2024-01-05', status: '在职' },
-    { employee_id: 'E002', employee_no: 'GM0001', employee_name: '赵敏', phone: '13800000002', store_id: 'S01', role_id: 'R02', hire_date: '2024-05-18', status: '在职' },
-    { employee_id: 'E003', employee_no: 'GM0002', employee_name: '周凯', phone: '13800000003', store_id: 'S01', role_id: 'R03', hire_date: '2024-06-01', status: '在职' },
-    { employee_id: 'E004', employee_no: 'WDK001', employee_name: '孙悦', phone: '13800000004', store_id: 'S02', role_id: 'R02', hire_date: '2024-07-10', status: '在职' },
-    { employee_id: 'E005', employee_no: 'WJ0001', employee_name: '郑昊', phone: '13800000005', store_id: 'S03', role_id: 'R02', hire_date: '2024-08-15', status: '在职' },
-    { employee_id: 'E006', employee_no: 'WJ0002', employee_name: '何雨', phone: '13800000006', store_id: 'S03', role_id: 'R03', hire_date: '2024-09-01', status: '在职' },
-    { employee_id: 'E007', employee_no: 'WDK002', employee_name: '吴桐', phone: '13800000007', store_id: 'S02', role_id: 'R03', hire_date: '2024-10-12', status: '在职' }
-  ],
-
-  userAccounts: [
-    { account_id: 1, employee_id: 'E001', username: 'linyi', status: '启用' },
-    { account_id: 2, employee_id: 'E002', username: 'zhaomin', status: '启用' },
-    { account_id: 3, employee_id: 'E003', username: 'zhoukai', status: '启用' },
-    { account_id: 4, employee_id: 'E004', username: 'sunyue', status: '启用' },
-    { account_id: 5, employee_id: 'E005', username: 'zhenghao', status: '启用' },
-    { account_id: 6, employee_id: 'E006', username: 'heyu', status: '启用' },
-    { account_id: 7, employee_id: 'E007', username: 'wutong', status: '启用' }
-  ],
-
-  auditLogs: [
-    { audit_id: 1, employee_id: 'E003', action: 'WASTE', entity_type: 'Inventory', entity_id: 'S01-P05', before_json: '{"stock_quantity":10}', after_json: '{"stock_quantity":0}', ip: '10.0.1.21', created_at: '2026-12-03 08:10:00' },
-    { audit_id: 2, employee_id: 'E001', action: 'PRICE_UPDATE', entity_type: 'Product', entity_id: 'P09', before_json: '{"unit_price":30.00}', after_json: '{"unit_price":29.90}', ip: '10.0.0.8', created_at: '2026-12-03 00:00:00' },
-    { audit_id: 3, employee_id: 'E001', action: 'PURCHASE_APPROVE', entity_type: 'PurchaseOrder', entity_id: '1', before_json: '{"status":"草稿"}', after_json: '{"status":"已下单"}', ip: '10.0.0.8', created_at: '2026-12-03 07:02:00' }
-  ],
-
-  pointsRules: [
-    { rule_id: 'PT001', rule_name: '消费返积分（每 10 元 1 分）', rule_type: '消费返积分', points_rate: 0.10, min_spend: 0.00, valid_from: '2026-01-01 00:00:00', valid_to: null, status: '生效' },
-    { rule_id: 'PT002', rule_name: '积分兑换标准', rule_type: '积分兑换', points_rate: 0.00, min_spend: 0.00, valid_from: '2026-01-01 00:00:00', valid_to: null, status: '生效' },
-    { rule_id: 'PT003', rule_name: '会员活动奖励', rule_type: '活动奖励', points_rate: 0.00, min_spend: 0.00, valid_from: '2026-01-01 00:00:00', valid_to: null, status: '生效' }
-  ],
-
-  salesReturns: [],
-  salesReturnDetails: []
-};
-
-const TODAY = '2026-12-03';
-const LAST7_FROM = '2026-11-27';
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const TODAY = ymd(new Date());
+const LAST7_FROM = (() => { const d = new Date(); d.setDate(d.getDate() - 6); return ymd(d); })();
 const PAGE_GROUPS = [
   { label: '经营', ids: ['dashboard', 'stores'] },
   { label: '商品与库存', ids: ['products', 'inventory', 'batches', 'stockops'] },
@@ -371,7 +22,7 @@ const PAGE_GROUPS = [
   { label: '会员', ids: ['members', 'points'] },
   { label: '营销', ids: ['promotions'] },
   { label: '数据与风控', ids: ['analytics', 'anomalies'] },
-  { label: '系统', ids: ['system'] }
+  { label: '系统', ids: ['system', 'data'] }
 ];
 
 const PAGES = {
@@ -389,7 +40,8 @@ const PAGES = {
   promotions: { id: 'promotions', group: '营销', label: '促销与优惠券', icon: 'tag', render: () => renderPromotions() },
   analytics: { id: 'analytics', group: '数据与风控', label: '数据分析', icon: 'chart', render: () => renderAnalytics() },
   anomalies: { id: 'anomalies', group: '数据与风控', label: '异常中心', icon: 'alert', render: () => renderAnomalies() },
-  system: { id: 'system', group: '系统', label: '权限与审计', icon: 'shield', render: () => renderSystem() }
+  system: { id: 'system', group: '系统', label: '权限与审计', icon: 'shield', render: () => renderSystem() },
+  data: { id: 'data', group: '系统', label: '数据管理', icon: 'list', render: () => renderData() }
 };
 
 const state = {
@@ -409,7 +61,8 @@ const state = {
   purchase: { status: 'ALL' },
   settlement: { tab: 'shift', store: 'ALL' },
   system: { tab: 'employees' },
-  anom: { out: true, low: false, mismatch: true, points: true, expiry: true, ledger: false, payment: false, shift: false, purchase: true }
+  anom: { out: true, low: false, mismatch: true, points: true, expiry: true, ledger: false, payment: false, shift: false, purchase: true },
+  data: { table: 'product', page: 1, pageSize: 20, q: '', rows: [], total: 0, loading: false }
 };
 
 /* ---------- 基础工具 ---------- */
@@ -617,40 +270,6 @@ function sumAmount(list) {
   return list.reduce((a, o) => a + o.total_amount, 0);
 }
 
-/* ---------- DB 快照持久化 ----------
-   版本号变更时旧自动失效（避免字段结构演进冲突）。
-   saveDB —— 数据写操作后调用
-   loadDB —— init 里调用，恢复上次快照（若无则保持种子）
-   resetDB —— 清理 localStorage，让下次 reload 回到种子
-   ========================================================= */
-const DB_SNAPSHOT_VERSION = 'v1';
-const DB_SNAPSHOT_KEY = 'shier-db-snapshot-' + DB_SNAPSHOT_VERSION;
-
-function saveDB() {
-  try { localStorage.setItem(DB_SNAPSHOT_KEY, JSON.stringify(DB)); } catch (e) { /* quota / 隐私模式 */ }
-}
-
-function loadDB() {
-  try {
-    const raw = localStorage.getItem(DB_SNAPSHOT_KEY);
-    if (!raw) return false;
-    const snap = JSON.parse(raw);
-    // 仅覆盖 DB 中已有且为数组的键，避免版本演进时覆盖掉新增的种子字段
-    let applied = false;
-    for (const key of Object.keys(snap)) {
-      if (Array.isArray(snap[key]) && Array.isArray(DB[key])) {
-        DB[key].splice(0, DB[key].length, ...snap[key]);
-        applied = true;
-      }
-    }
-    return applied;
-  } catch (e) { return false; }
-}
-
-function resetDB() {
-  try { localStorage.removeItem(DB_SNAPSHOT_KEY); } catch (e) {}
-}
-
 /* ---------- 图标 ---------- */
 
 const ICONS = {
@@ -792,11 +411,11 @@ function skeletonHtml() {
 
 function demoStateHtml(kind) {
   if (kind === 'loading') {
-    return `<div class="demo-flag">演示状态 · LOADING</div>${skeletonHtml()}`;
+    return `<div class="demo-flag">加载中</div>${skeletonHtml()}`;
   }
   if (kind === 'empty') {
     return `
-      <div class="demo-flag">演示状态 · EMPTY</div>
+      <div class="demo-flag">空状态</div>
       <div class="state-box">
         <div class="state-ic warn">${icon('search')}</div>
         <h3>当前筛选下暂无数据</h3>
@@ -806,7 +425,7 @@ function demoStateHtml(kind) {
   }
   if (kind === 'error') {
     return `
-      <div class="demo-flag">演示状态 · ERROR</div>
+      <div class="demo-flag">加载失败</div>
       <div class="state-box">
         <div class="state-ic danger">${icon('alert')}</div>
         <h3>数据加载失败</h3>
@@ -819,13 +438,13 @@ function demoStateHtml(kind) {
   }
   if (kind === 'denied') {
     return `
-      <div class="demo-flag">演示状态 · 403</div>
+      <div class="demo-flag">无权限</div>
       <div class="state-box">
         <div class="state-ic danger">${icon('lock')}</div>
         <h3>当前角色无访问权限</h3>
         <p>你正在以「店员」视角预览。该角色仅可查看本门店数据；库存调整、会员积分调整需要店长或总部管理员权限。权限由 Role / Permission / RolePermission 控制，可在「权限与审计」查看矩阵。</p>
         <div class="state-actions">
-          <button class="btn primary" data-action="demo" data-state="normal">切换为总部管理员（演示）</button>
+          <button class="btn primary" data-action="demo" data-state="normal">返回正常数据</button>
         </div>
       </div>`;
   }

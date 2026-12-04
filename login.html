@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>登录 · 拾贰数据后台</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .login-card {
+      width: min(400px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow-3);
+      padding: 30px 28px 26px;
+    }
+    .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .login-brand .brand-mark {
+      width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+      background: var(--brand-solid); color: #fff; font-family: var(--font-serif); font-size: 20px; font-weight: 700;
+    }
+    .login-brand b { display: block; font-family: var(--font-serif); font-size: 20px; color: var(--ink); }
+    .login-brand span { font-size: 10.5px; letter-spacing: .14em; color: var(--ink-3); }
+    .login-card h1 { font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 4px; }
+    .login-card .tip { font-size: 11.5px; color: var(--ink-3); margin: 0 0 20px; }
+    .login-field { margin-bottom: 14px; }
+    .login-field label { display: block; font-size: 11px; color: var(--ink-3); margin-bottom: 6px; }
+    .login-field .input { width: 100%; }
+    .login-error {
+      display: none; margin-bottom: 14px; padding: 9px 11px; border-radius: 9px;
+      background: var(--danger-soft); color: var(--danger); font-size: 12px;
+    }
+    .login-error.show { display: block; }
+    .login-btn { width: 100%; justify-content: center; margin-top: 4px; }
+    .login-foot { margin-top: 18px; font-size: 11px; color: var(--ink-3); text-align: center; }
+  </style>
+</head>
+<body>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="login-brand">
+      <div class="brand-mark">拾</div>
+      <div>
+        <b>拾贰</b>
+        <span>TWELVE MART · DATA</span>
+      </div>
+    </div>
+    <h1>登录数据后台</h1>
+    <p class="tip">使用员工账号登录，所有编辑操作都会记录审计日志。</p>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-field">
+      <label for="username">账号</label>
+      <input class="input" id="username" name="username" autocomplete="username" placeholder="请输入账号" required />
+    </div>
+    <div class="login-field">
+      <label for="password">密码</label>
+      <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required />
+    </div>
+    <button class="btn primary login-btn" type="submit" id="loginBtn">登录</button>
+    <div class="login-foot">拾贰便利店 · 数据后台 V2.0</div>
+  </form>
+
+  <script src="app-api.js"></script>
+  <script>
+    const form = document.getElementById('loginForm');
+    const errEl = document.getElementById('loginError');
+    const btn = document.getElementById('loginBtn');
+    const isLocal = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+
+    function showStaticNotice() {
+      if (isLocal) return;
+      errEl.textContent = '当前为 GitHub Pages 静态预览，未连接后端服务。完整后台请在本地运行 shier-admin-server/start.ps1 后访问 http://127.0.0.1:8000/。';
+      errEl.classList.add('show');
+    }
+
+    (async function check() {
+      try {
+        const res = await fetch('/api/me', { credentials: 'same-origin' });
+        if (res.ok) { location.replace('index.html'); return; }
+        if (res.status !== 401) showStaticNotice();
+      } catch (e) {
+        showStaticNotice();
+      }
+    })();
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      errEl.classList.remove('show');
+      btn.disabled = true;
+      btn.textContent = '登录中…';
+      try {
+        await apiRequest('/api/login', { method: 'POST', body: { username, password } });
+        location.replace('index.html');
+      } catch (err) {
+        let msg = err.message;
+        if (!isLocal) {
+          msg = '静态预览无法登录。请在本地启动后端后访问 http://127.0.0.1:8000/。';
+        }
+        errEl.textContent = msg;
+        errEl.classList.add('show');
+        btn.disabled = false;
+        btn.textContent = '登录';
+      }
+    });
+  </script>
+</body>
+</html>
