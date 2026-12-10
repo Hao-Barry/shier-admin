@@ -83,7 +83,7 @@ function renderMembers() {
     </div>
 
     <div class="filter-bar">
-      <label class="field">${icon('search')}<input class="input" data-filter="members-q" value="${attr(state.members.q)}" placeholder="搜索姓名 / member_id / 手机号" /></label>
+      <label class="field">${icon('search')}<input class="input" data-filter="members-q" value="${attr(state.members.q)}" placeholder="搜索姓名 / 会员号 / 手机号" /></label>
       <select class="select" data-filter="members-sort">
         <option value="points" ${state.members.sort === 'points' ? 'selected' : ''}>按积分排序</option>
         <option value="register" ${state.members.sort === 'register' ? 'selected' : ''}>按 register_date 排序</option>
@@ -92,7 +92,7 @@ function renderMembers() {
       <span class="result-count" id="members-count">${membersFiltered().length} / ${DB.members.length} 位会员</span>
     </div>
 
-    ${card({ title: '会员列表', sub: '当前结构无会员等级、生日等字段 · 累计消费为前端汇总', body: `<div id="members-list">${membersTableHtml()}</div>` })}
+    ${card({ title: '会员列表', sub: '累计消费为页面汇总展示', body: `<div id="members-list">${membersTableHtml()}</div>` })}
   `);
 }
 

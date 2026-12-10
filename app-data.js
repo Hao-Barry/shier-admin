@@ -63,11 +63,11 @@ function renderData() {
   return head(
     '16 / 数据管理',
     '数据管理',
-    '选择数据表后可直接新增、编辑、删除记录；所有写操作都会写入审计日志',
+    '选择数据类型后可直接新增、编辑、删除记录；所有写操作都会记录审计日志',
     writable ? `<button class="btn primary" data-action="data-add">新增记录</button>` : ''
   ) + pageBody(`
     <div class="filter-bar">
-      <select class="select" data-filter="data-table" aria-label="选择数据表">${options}</select>
+      <select class="select" data-filter="data-table" aria-label="选择数据类型">${options}</select>
       <input class="input" data-filter="data-q" value="${attr(state.data.q)}" placeholder="在当前表中搜索…" aria-label="搜索" />
       <span class="filter-spacer"></span>
       <span class="result-count" id="data-info">${dataInfoText()}</span>
@@ -105,7 +105,7 @@ function dataCellText(value) {
 
 function dataTableHtml() {
   const meta = tableMeta(state.data.table);
-  if (!meta) return emptyState({ title: '数据表不存在', desc: '请重新选择数据表。' });
+  if (!meta) return emptyState({ title: '数据不存在', desc: '请重新选择数据类型。' });
   if (state.data.loading) {
     return `<div class="sk sk-block" style="height:220px"></div>`;
   }

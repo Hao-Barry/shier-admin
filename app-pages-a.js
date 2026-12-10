@@ -445,7 +445,7 @@ function renderProducts() {
      <a class="btn" href="#/inventory">前往库存中心 ${icon('arrow')}</a>`
   ) + pageBody(`
     <div class="filter-bar">
-      <label class="field">${icon('search')}<input class="input" data-filter="products-q" value="${attr(state.products.q)}" placeholder="搜索商品名称或 product_id" /></label>
+      <label class="field">${icon('search')}<input class="input" data-filter="products-q" value="${attr(state.products.q)}" placeholder="搜索商品名称或条码" /></label>
       <select class="select" data-filter="products-cat">
         <option value="ALL">全部品类</option>
         ${cats.map(c => `<option value="${c}" ${state.products.cat === c ? 'selected' : ''}>${c}</option>`).join('')}

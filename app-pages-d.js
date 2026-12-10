@@ -164,7 +164,7 @@ function batchDrawerHtml(id) {
   return `
     <div class="drawer-head">
       <div>
-        <div class="eyebrow">效期批次 / INVENTORYBATCH</div>
+        <div class="eyebrow">效期批次</div>
         <h2>${b.batch_no}</h2>
         <div class="sub">${s.store_name} · ${p.product_name} · ${b.batch_no}</div>
       </div>
@@ -455,7 +455,7 @@ function renderPurchase() {
       <article class="card supplier-card">
         <div class="supplier-top">
           <div>
-            <div class="store-code">${s.supplier_id} · SUPPLIER</div>
+            <div class="store-code">${s.supplier_id}</div>
             <div class="supplier-name">${s.supplier_name}</div>
           </div>
           ${tag(s.status, 'ok', true)}
@@ -585,7 +585,7 @@ function purchaseDrawerHtml(id) {
   return `
     <div class="drawer-head">
       <div>
-        <div class="eyebrow">订货单 / PURCHASEORDER</div>
+        <div class="eyebrow">订货单</div>
         <h2>${po.purchase_no}</h2>
         <div class="sub">${s.store_name} · ${sup.supplier_name} · ${po.order_date}</div>
       </div>
@@ -829,7 +829,7 @@ function shiftDrawerHtml(id) {
   return `
     <div class="drawer-head">
       <div>
-        <div class="eyebrow">班次对账 / SHIFT</div>
+        <div class="eyebrow">班次对账</div>
         <h2>${sh.shift_no}</h2>
         <div class="sub">${storeOf(sh.store_id).store_name} · ${emp ? emp.employee_name : sh.employee_id} · ${sh.business_date}</div>
       </div>
@@ -902,9 +902,9 @@ function renderPromotions() {
           <div><span>适用范围</span><b>${p.scope}</b></div>
           <div><span>适用门店</span><b>${stores.join('、') || '全部门店'}</b></div>
           <div><span>适用商品</span><b>${products.join('、') || '全品类'}</b></div>
-          <div><span>created_by</span><b>${employeeOf(p.created_by) ? employeeOf(p.created_by).employee_name : p.created_by}</b></div>
+          <div><span>创建人</span><b>${employeeOf(p.created_by) ? employeeOf(p.created_by).employee_name : '—'}</b></div>
         </div>
-        <div class="rule-json"><span>rule_json</span><code>${p.rule_json}</code></div>
+        <div class="rule-json"><span>规则配置</span><code>${p.rule_json}</code></div>
       </article>`;
   }).join('');
 

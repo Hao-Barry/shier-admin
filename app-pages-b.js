@@ -103,7 +103,7 @@ function renderOrders() {
     </div>
 
     <div class="filter-bar">
-      <label class="field">${icon('search')}<input class="input" data-filter="orders-q" value="${attr(state.orders.q)}" placeholder="搜索 transaction_id" /></label>
+      <label class="field">${icon('search')}<input class="input" data-filter="orders-q" value="${attr(state.orders.q)}" placeholder="搜索订单号" /></label>
       <select class="select" data-filter="orders-store">
         <option value="ALL">全部门店</option>
         ${DB.stores.map(s => `<option value="${s.store_id}" ${state.orders.store === s.store_id ? 'selected' : ''}>${s.store_name}</option>`).join('')}
@@ -162,7 +162,7 @@ function orderDrawerHtml(tx) {
   return `
     <div class="drawer-head">
       <div>
-        <div class="eyebrow">销售订单 / SALESORDER</div>
+        <div class="eyebrow">销售订单</div>
         <h2>${o.transaction_id}</h2>
         <div class="sub">${s.store_name} · ${m.name}（${m.member_id}） · ${o.transaction_time}</div>
       </div>
@@ -170,17 +170,17 @@ function orderDrawerHtml(tx) {
     </div>
     <div class="drawer-body">
       <div class="meta-grid">
-        <div class="meta-item"><span>store_id</span><b>${o.store_id}</b></div>
-        <div class="meta-item"><span>member_id</span><b>${o.member_id} · ${m.name}</b></div>
-        <div class="meta-item"><span>transaction_time</span><b>${o.transaction_time}</b></div>
-        <div class="meta-item"><span>total_amount</span><b>¥${money(o.total_amount)}</b></div>
+        <div class="meta-item"><span>门店</span><b>${s.store_name}</b></div>
+        <div class="meta-item"><span>会员</span><b>${m.name}</b></div>
+        <div class="meta-item"><span>交易时间</span><b>${o.transaction_time}</b></div>
+        <div class="meta-item"><span>订单金额</span><b>¥${money(o.total_amount)}</b></div>
       </div>
 
       <div class="banner ${c.ok ? 'ok' : 'bad'}">
         <span>${c.ok ? '✓' : '!'}</span>
         <div>
           <b>${c.ok ? '金额校验通过' : '金额校验异常'}</b><br/>
-          订单金额 ¥${money(o.total_amount)} ${c.ok ? '＝' : '≠'} 明细合计 ¥${money(c.sum)}${c.ok ? '' : `，偏差 ¥${money(Math.abs(c.diff))}`}          <br/><span style="opacity:.8">派生字段只读展示，不提供直接编辑入口。</span>
+          订单金额 ¥${money(o.total_amount)} ${c.ok ? '＝' : '≠'} 明细合计 ¥${money(c.sum)}${c.ok ? '' : `，偏差 ¥${money(Math.abs(c.diff))}`}          <br/><span style="opacity:.8">金额由明细自动汇总，仅作展示，不提供直接编辑入口。</span>
         </div>
       </div>
 
@@ -249,7 +249,7 @@ function memberDrawerHtml(id) {
       <div style="display:flex;gap:12px;align-items:center">
         <span class="avatar" style="width:42px;height:42px;font-size:17px">${m.name.slice(0, 1)}</span>
         <div>
-          <div class="eyebrow">会员 360 / MEMBER</div>
+          <div class="eyebrow">会员 360</div>
           <h2 style="margin-bottom:2px">${m.name}</h2>
           <div class="sub">${m.member_id} · ${m.phone}</div>
         </div>
@@ -258,10 +258,10 @@ function memberDrawerHtml(id) {
     </div>
     <div class="drawer-body">
       <div class="meta-grid">
-        <div class="meta-item"><span>member_no</span><b>${m.member_no}</b></div>
-        <div class="meta-item"><span>level_id</span><b>${(() => { const lv = memberLevelOf(m.level_id); return lv ? lv.level_name : m.level_id; })()}</b></div>
-        <div class="meta-item"><span>register_date</span><b>${m.register_date}</b></div>
-        <div class="meta-item"><span>total_points</span><b>${m.total_points} 分</b></div>
+        <div class="meta-item"><span>会员号</span><b>${m.member_no}</b></div>
+        <div class="meta-item"><span>会员等级</span><b>${(() => { const lv = memberLevelOf(m.level_id); return lv ? lv.level_name : '—'; })()}</b></div>
+        <div class="meta-item"><span>注册日期</span><b>${m.register_date}</b></div>
+        <div class="meta-item"><span>积分</span><b>${m.total_points} 分</b></div>
         <div class="meta-item"><span>累计消费（派生）</span><b>¥${money(memberSpend(id))}</b></div>
         <div class="meta-item"><span>订单数（派生）</span><b>${orders.length} 笔</b></div>
       </div>
@@ -354,7 +354,7 @@ function productDrawerHtml(id) {
   return `
     <div class="drawer-head">
       <div>
-        <div class="eyebrow">商品 360 / PRODUCT</div>
+        <div class="eyebrow">商品 360</div>
         <h2>${p.product_name}</h2>
         <div class="sub">${p.product_id} · ${p.category} · 单价 ¥${money(p.unit_price)}</div>
       </div>
@@ -362,12 +362,12 @@ function productDrawerHtml(id) {
     </div>
     <div class="drawer-body">
       <div class="meta-grid">
-        <div class="meta-item"><span>product_id / barcode</span><b>${p.product_id} · ${p.barcode}</b></div>
+        <div class="meta-item"><span>条码</span><b>${p.barcode}</b></div>
         <div class="meta-item"><span>品牌 / 规格</span><b>${p.brand} · ${p.spec}</b></div>
         <div class="meta-item"><span>品类</span><b>${p.category}${p.category_id ? ` · ${p.category_id}` : ''}</b></div>
-        <div class="meta-item"><span>unit_price / cost_price</span><b>¥${money(p.unit_price)} / ¥${money(p.cost_price)}</b></div>
-        <div class="meta-item"><span>storage_type</span><b>${p.storage_type}${p.is_fresh_food ? ' · 鲜食' : ''}</b></div>
-        <div class="meta-item"><span>shelf_life_hours</span><b>${p.shelf_life_hours} 小时</b></div>
+        <div class="meta-item"><span>售价 / 成本价</span><b>¥${money(p.unit_price)} / ¥${money(p.cost_price)}</b></div>
+        <div class="meta-item"><span>存放温层</span><b>${p.storage_type}${p.is_fresh_food ? ' · 鲜食' : ''}</b></div>
+        <div class="meta-item"><span>保质期</span><b>${p.shelf_life_hours} 小时</b></div>
         <div class="meta-item"><span>近 7 日销量 / 销售额</span><b>${sales.qty} ${p.unit} / ¥${money(sales.amount)}</b></div>
         <div class="meta-item"><span>主供应商</span><b>${(() => { const ps = DB.productSuppliers.find(x => x.product_id === p.product_id && x.is_primary); return ps ? supplierOf(ps.supplier_id).supplier_name : '—'; })()}</b></div>
       </div>
@@ -421,7 +421,7 @@ function inventoryDrawerHtml(storeId, productId) {
       <span class="pl-rank">${r.store_id.replace('S', '')}</span>
       <div class="pl-main">
         <div class="pl-name">${storeOf(r.store_id).store_name} ${invTag(r)}</div>
-        <div class="pl-meta">stock ${r.stock_quantity} · threshold ${r.replenish_threshold}</div>
+        <div class="pl-meta">库存 ${r.stock_quantity} · 阈值 ${r.replenish_threshold}</div>
       </div>
       <span class="pl-amt">${r.stock_quantity}</span>
     </div>`).join('');
@@ -429,16 +429,16 @@ function inventoryDrawerHtml(storeId, productId) {
   return `
     <div class="drawer-head">
       <div>
-        <div class="eyebrow">库存详情 / INVENTORY</div>
+        <div class="eyebrow">库存详情</div>
         <h2>${p.product_name}</h2>
-        <div class="sub">${s.store_name} · ${s.store_id} / ${p.product_id}</div>
+        <div class="sub">${s.store_name} · ${p.brand} ${p.spec}</div>
       </div>
       <button class="icon-btn" data-action="close-drawer" aria-label="关闭">✕</button>
     </div>
     <div class="drawer-body">
       <div class="meta-grid">
-        <div class="meta-item"><span>stock_quantity</span><b style="font-size:20px">${row.stock_quantity} 件</b></div>
-        <div class="meta-item"><span>replenish_threshold</span><b style="font-size:20px">${row.replenish_threshold} 件</b></div>
+        <div class="meta-item"><span>库存数量</span><b style="font-size:20px">${row.stock_quantity} 件</b></div>
+        <div class="meta-item"><span>补货阈值</span><b style="font-size:20px">${row.replenish_threshold} 件</b></div>
         <div class="meta-item"><span>库存状态（派生）</span><b>${invStatusText(st)}</b></div>
         <div class="meta-item"><span>近 7 日该店销量（派生）</span><b>${soldQty} 件</b></div>
       </div>
