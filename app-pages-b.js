@@ -98,7 +98,7 @@ function renderOrders() {
     <div class="stat-strip">
       <div class="stat-box"><div class="lbl">订单数</div><div class="val">${DB.orders.length}<small>笔</small></div></div>
       <div class="stat-box"><div class="lbl">销售额 total_amount</div><div class="val">¥${money(sumAmount(DB.orders))}</div></div>
-      <div class="stat-box"><div class="lbl">明细汇总 Σ subtotal</div><div class="val">¥${money(DB.details.reduce((a, d) => a + d.subtotal, 0))}</div></div>
+      <div class="stat-box"><div class="lbl">明细汇总</div><div class="val">¥${money(DB.details.reduce((a, d) => a + d.subtotal, 0))}</div></div>
       <div class="stat-box"><div class="lbl">金额校验异常</div><div class="val" style="color:${mismatch ? 'var(--danger)' : 'var(--ink)'}">${mismatch}<small>笔</small></div></div>
     </div>
 
@@ -157,7 +157,7 @@ function orderDrawerHtml(tx) {
         <div class="pl-meta">${p.change_time} · ${p.change_id} · 变动后 ${p.balance_after}</div>
       </div>
       <span class="pl-amt">${p.balance_after}</span>
-    </div>`).join('') : `<div class="note">该订单没有关联的 PointsChangeLog 记录（transaction_id 允许为空，且非每笔订单必然产生积分）。</div>`;
+    </div>`).join('') : `<div class="note">该订单暂无关联的积分流水记录（积分变动可不关联订单，且并非每笔订单都会产生积分）。</div>`;
 
   return `
     <div class="drawer-head">
@@ -180,8 +180,7 @@ function orderDrawerHtml(tx) {
         <span>${c.ok ? '✓' : '!'}</span>
         <div>
           <b>${c.ok ? '金额校验通过' : '金额校验异常'}</b><br/>
-          total_amount ¥${money(o.total_amount)} ${c.ok ? '＝' : '≠'} Σ subtotal ¥${money(c.sum)}${c.ok ? '' : `，偏差 ¥${money(Math.abs(c.diff))}`}
-          <br/><span style="opacity:.8">派生字段只读展示，不提供直接编辑入口。</span>
+          订单金额 ¥${money(o.total_amount)} ${c.ok ? '＝' : '≠'} 明细合计 ¥${money(c.sum)}${c.ok ? '' : `，偏差 ¥${money(Math.abs(c.diff))}`}          <br/><span style="opacity:.8">派生字段只读展示，不提供直接编辑入口。</span>
         </div>
       </div>
 
@@ -193,7 +192,7 @@ function orderDrawerHtml(tx) {
         </table>
       </div>
 
-      <div class="sum-row"><span>明细汇总 Σ subtotal</span><b>¥${money(c.sum)}</b></div>
+      <div class="sum-row"><span>明细汇总</span><b>¥${money(c.sum)}</b></div>
       <div class="sum-row total"><span>订单总额 total_amount</span><b>¥${money(o.total_amount)}</b></div>
 
       <h3 class="sec-title">关联积分变动</h3>
@@ -215,9 +214,9 @@ function memberDrawerHtml(id) {
   const logs = check.logs || [];
 
   const banner = check.state === 'ok'
-    ? `<div class="banner ok"><span>✓</span><div><b>积分一致性校验通过</b><br/>total_points ${m.total_points} ＝ 最新 balance_after ${check.last.balance_after}</div></div>`
+    ? `<div class="banner ok"><span>✓</span><div><b>积分一致性校验通过</b><br/>会员积分 ${m.total_points} ＝ 最新流水余额 ${check.last.balance_after}</div></div>`
     : check.state === 'bad'
-      ? `<div class="banner bad"><span>!</span><div><b>积分一致性异常</b><br/>total_points ${m.total_points} ≠ 最新 balance_after ${check.last ? check.last.balance_after : '—'}，偏差 ${check.diff}</div></div>`
+      ? `<div class="banner bad"><span>!</span><div><b>积分一致性异常</b><br/>会员积分 ${m.total_points} ≠ 最新流水余额 ${check.last ? check.last.balance_after : '—'}，偏差 ${check.diff}</div></div>`
       : `<div class="banner warn"><span>!</span><div><b>无积分流水，无法核验</b><br/>会员积分为 ${m.total_points}，但没有任何积分流水记录。</div></div>`;
 
   const orderRows = orders.length ? orders.map(o => {
@@ -277,7 +276,7 @@ function memberDrawerHtml(id) {
         </table>
       </div>
 
-      <h3 class="sec-title">积分时间线 <span class="mono">按 member_id + change_time 正序</span></h3>
+      <h3 class="sec-title">积分时间线 <span class="mono">按时间正序</span></h3>
       ${timeline}
     </div>
     <div class="drawer-foot">
@@ -364,8 +363,8 @@ function productDrawerHtml(id) {
     <div class="drawer-body">
       <div class="meta-grid">
         <div class="meta-item"><span>product_id / barcode</span><b>${p.product_id} · ${p.barcode}</b></div>
-        <div class="meta-item"><span>brand / spec</span><b>${p.brand} · ${p.spec}</b></div>
-        <div class="meta-item"><span>category</span><b>${p.category} · ${p.category_id}</b></div>
+        <div class="meta-item"><span>品牌 / 规格</span><b>${p.brand} · ${p.spec}</b></div>
+        <div class="meta-item"><span>品类</span><b>${p.category}${p.category_id ? ` · ${p.category_id}` : ''}</b></div>
         <div class="meta-item"><span>unit_price / cost_price</span><b>¥${money(p.unit_price)} / ¥${money(p.cost_price)}</b></div>
         <div class="meta-item"><span>storage_type</span><b>${p.storage_type}${p.is_fresh_food ? ' · 鲜食' : ''}</b></div>
         <div class="meta-item"><span>shelf_life_hours</span><b>${p.shelf_life_hours} 小时</b></div>
@@ -447,7 +446,7 @@ function inventoryDrawerHtml(storeId, productId) {
       <div class="banner ${st === 'out' ? 'bad' : st === 'low' ? 'warn' : 'ok'}">
         <span>${st === 'healthy' ? '✓' : '!'}</span>
         <div>${st === 'out'
-          ? `该商品在本门店已断货（stock_quantity = 0），建议立即补货。`
+          ? `该商品在本门店已断货（库存为 0），建议立即补货。`
           : st === 'low'
             ? `库存低于补货阈值（${row.stock_quantity} ≤ ${row.replenish_threshold}），建议今日补货。`
             : `库存高于补货阈值（${row.stock_quantity} > ${row.replenish_threshold}），状态健康。`}</div>

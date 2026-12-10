@@ -51,7 +51,7 @@ function renderData() {
   }
   const tables = API.tables.slice().sort((a, b) => (a.label || a.name).localeCompare(b.label || b.name, 'zh'));
   const options = tables.map(t =>
-    `<option value="${attr(t.name)}" ${t.name === state.data.table ? 'selected' : ''}>${attr(t.label || t.name)}（${t.name}）</option>`
+    `<option value="${attr(t.name)}" ${t.name === state.data.table ? 'selected' : ''}>${attr(t.label || t.name)}</option>`
   ).join('');
 
   if (!state.data.loaded) {
@@ -303,7 +303,7 @@ function dataDeleteModal() {
   openModal(`
     <h3>删除记录</h3>
     <p class="modal-sub">${attr(meta.label || ctx.table)} · ${attr(pkText)}</p>
-    <div class="banner warn"><span>!</span><div>删除后不可恢复；若该记录被其他数据引用，数据库会拒绝删除。</div></div>
+    <div class="banner warn"><span>!</span><div>删除后不可恢复；若该记录被其他数据引用，将无法删除。</div></div>
     <div class="modal-foot">
       <button class="btn" data-action="close-modal">取消</button>
       <button class="btn danger" data-action="data-delete-confirm">确认删除</button>

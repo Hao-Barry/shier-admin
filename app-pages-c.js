@@ -85,7 +85,7 @@ function renderMembers() {
     <div class="filter-bar">
       <label class="field">${icon('search')}<input class="input" data-filter="members-q" value="${attr(state.members.q)}" placeholder="搜索姓名 / member_id / 手机号" /></label>
       <select class="select" data-filter="members-sort">
-        <option value="points" ${state.members.sort === 'points' ? 'selected' : ''}>按 total_points 排序</option>
+        <option value="points" ${state.members.sort === 'points' ? 'selected' : ''}>按积分排序</option>
         <option value="register" ${state.members.sort === 'register' ? 'selected' : ''}>按 register_date 排序</option>
       </select>
       <span class="filter-spacer"></span>
@@ -138,7 +138,7 @@ function pointsTimelineHtml() {
           <span class="tl-avatar">${m.name.slice(0, 1)}</span>
           <div>
             <div class="tl-group-name">${m.name} <span class="muted tiny">${m.member_id}</span></div>
-            <div class="tl-group-meta" style="margin-left:0">total_points ${m.total_points} · ${check.state === 'ok' ? '余额一致' : check.state === 'bad' ? '余额异常' : '无流水'}</div>
+            <div class="tl-group-meta" style="margin-left:0">会员积分 ${m.total_points} · ${check.state === 'ok' ? '余额一致' : check.state === 'bad' ? '余额异常' : '无流水'}</div>
           </div>
           <span class="tl-group-meta">${items.length} 条</span>
         </div>
@@ -389,7 +389,7 @@ function renderAnalytics() {
     </div>
 
     <div class="note" style="margin-top:16px">
-      <b>说明：</b>所有订单均关联会员（member_id NOT NULL），因此「会员消费贡献」合计等于销售总额；若需统计匿名订单，属于结构扩展范围。刘洋暂无消费，显示为 0。
+      <b>说明：</b>所有订单均关联会员，因此「会员消费贡献」合计等于销售总额；刘洋暂无消费，显示为 0。
     </div>
   `);
 }
@@ -425,7 +425,7 @@ function renderAnomalies() {
     const s = storeOf(r.store_id);
     const p = productOf(r.product_id);
     return `<div class="acc-row">
-      <div class="grow"><b>${s.store_name}</b> · ${p.product_name}<div class="mono">stock_quantity = 0 · replenish_threshold ${r.replenish_threshold}</div></div>
+      <div class="grow"><b>${s.store_name}</b> · ${p.product_name}<div class="mono">库存 0 · 补货阈值 ${r.replenish_threshold}</div></div>
       ${tag('断货', 'bad', true)}
       <button class="btn sm" data-action="open-inv" data-store="${r.store_id}" data-product="${r.product_id}">详情</button>
       <button class="btn sm primary" data-action="treat-open" data-kind="stock" data-store="${r.store_id}" data-product="${r.product_id}">处理</button>
@@ -436,7 +436,7 @@ function renderAnomalies() {
     const s = storeOf(r.store_id);
     const p = productOf(r.product_id);
     return `<div class="acc-row">
-      <div class="grow"><b>${s.store_name}</b> · ${p.product_name}<div class="mono">stock_quantity ${r.stock_quantity} ≤ replenish_threshold ${r.replenish_threshold} · 缺口 ${r.replenish_threshold - r.stock_quantity}</div></div>
+      <div class="grow"><b>${s.store_name}</b> · ${p.product_name}<div class="mono">库存 ${r.stock_quantity} ≤ 补货阈值 ${r.replenish_threshold} · 缺口 ${r.replenish_threshold - r.stock_quantity}</div></div>
       ${tag('低库存', 'warn', true)}
       <button class="btn sm" data-action="open-inv" data-store="${r.store_id}" data-product="${r.product_id}">详情</button>
       <button class="btn sm primary" data-action="treat-open" data-kind="stock" data-store="${r.store_id}" data-product="${r.product_id}">处理</button>
@@ -447,23 +447,23 @@ function renderAnomalies() {
     const c = orderCheck(o);
     return `<div class="acc-row">
       <div class="grow"><b>${o.transaction_id}</b> · ${storeOf(o.store_id).store_name} · ${memberOf(o.member_id).name}
-        <div class="mono">total_amount ¥${money(o.total_amount)} ≠ Σ subtotal ¥${money(c.sum)} · 偏差 ¥${money(Math.abs(c.diff))}</div></div>
+        <div class="mono">订单金额 ¥${money(o.total_amount)} ≠ 明细合计 ¥${money(c.sum)} · 偏差 ¥${money(Math.abs(c.diff))}</div></div>
       ${tag('金额偏差', 'bad', true)}
       <button class="btn sm" data-action="open-order" data-id="${o.transaction_id}">查看订单</button>
       <button class="btn sm primary" data-action="treat-open" data-kind="order_amount" data-id="${o.transaction_id}">处理</button>
     </div>`;
-  }).join('') : emptyState({ mini: true, title: '订单金额全部一致', desc: '所有订单 total_amount 等于明细 subtotal 汇总。' });
+  }).join('') : emptyState({ mini: true, title: '订单金额全部一致', desc: '所有订单金额等于明细合计。' });
 
   const pBody = pIssues.length ? pIssues.map(m => {
     const c = memberCheck(m);
     return `<div class="acc-row">
       <div class="grow"><b>${m.name}</b> · ${m.member_id}
-        <div class="mono">${c.state === 'bad' ? `total_points ${m.total_points} ≠ 最新 balance_after ${c.last.balance_after} · 偏差 ${c.diff}` : `total_points ${m.total_points} · PointsChangeLog 无记录`}</div></div>
+        <div class="mono">${c.state === 'bad' ? `会员积分 ${m.total_points} ≠ 最新流水余额 ${c.last.balance_after} · 偏差 ${c.diff}` : `会员积分 ${m.total_points} · 暂无积分流水`}</div></div>
       ${tag(c.state === 'bad' ? '余额不一致' : '无流水', 'warn', true)}
       <button class="btn sm" data-action="open-member" data-id="${m.member_id}">查看会员</button>
       <button class="btn sm primary" data-action="treat-open" data-kind="points" data-id="${m.member_id}">处理</button>
     </div>`;
-  }).join('') : emptyState({ mini: true, title: '会员积分全部一致', desc: '每位会员的 total_points 均等于最新 balance_after。' });
+  }).join('') : emptyState({ mini: true, title: '会员积分全部一致', desc: '每位会员的积分均等于最新流水余额。' });
 
   const expiryBody = expiry.length ? expiry.map(b => {
     const days = daysFromToday(b.expiry_date);
@@ -497,7 +497,7 @@ function renderAnomalies() {
     const c = paymentCheck(o);
     return `<div class="acc-row">
       <div class="grow"><b>${o.transaction_id}</b> · ${storeOf(o.store_id).store_name}
-        <div class="mono">Σ Payment ¥${money(c.sum)} ≠ total_amount ¥${money(o.total_amount)} · 差异 ¥${money(Math.abs(c.diff))}</div></div>
+        <div class="mono">支付合计 ¥${money(c.sum)} ≠ 订单金额 ¥${money(o.total_amount)} · 差异 ¥${money(Math.abs(c.diff))}</div></div>
       ${tag('支付差异', 'bad', true)}
       <button class="btn sm" data-action="open-order" data-id="${o.transaction_id}">查看订单</button>
       <button class="btn sm primary" data-action="treat-open" data-kind="payment" data-id="${o.transaction_id}">处理</button>
@@ -508,7 +508,7 @@ function renderAnomalies() {
     const sum = shiftSummaryOf(sh);
     return `<div class="acc-row">
       <div class="grow"><b>${sh.shift_no}</b> · ${storeOf(sh.store_id).store_name}
-        <div class="mono">closing_cash ¥${money(sh.closing_cash)} − opening_cash ¥${money(sh.opening_cash)} − 现金收款 ¥${money(sum.cash)} = ¥${money(sum.diff)}</div></div>
+        <div class="mono">交班现金 ¥${money(sh.closing_cash)} − 开班现金 ¥${money(sh.opening_cash)} − 现金收款 ¥${money(sum.cash)} = ¥${money(sum.diff)}</div></div>
       ${tag('现金差异', 'bad', true)}
       <button class="btn sm" data-action="open-shift" data-id="${sh.shift_id}">查看班次</button>
       <button class="btn sm primary" data-action="treat-open" data-kind="shift" data-id="${sh.shift_id}">处理</button>

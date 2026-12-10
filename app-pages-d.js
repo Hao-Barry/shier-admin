@@ -87,7 +87,7 @@ function batchCheckTableHtml() {
         }).join('')}</tbody>
       </table>
     </div>
-    <div class="note">校验规则：仅对存在批次的 门店×商品 比对聚合库存与批次在库量合计；源视图 v_batch_stock_check。</div>`;
+    <div class="note">校验规则：仅对存在批次的 门店×商品，比对库存数量与各批次在库量合计。</div>`;
 }
 
 function renderBatches() {
@@ -172,14 +172,14 @@ function batchDrawerHtml(id) {
     </div>
     <div class="drawer-body">
       ${kvGrid([
-        ['store_id', b.store_id],
-        ['product_id', `${b.product_id} · ${p.brand}`],
-        ['production_date', b.production_date],
-        ['expiry_date', b.expiry_date],
+        ['门店', b.store_id],
+        ['商品', `${b.product_id} · ${p.brand}`],
+        ['生产日期', b.production_date],
+        ['到期日期', b.expiry_date],
         ['剩余效期', days < 0 ? `已过期 ${Math.abs(days)} 天` : `${days} 天`],
-        ['quantity_on_hand', `${b.quantity_on_hand} ${p.unit}`],
-        ['unit_cost', `¥${money(b.unit_cost)}`],
-        ['received_at', b.received_at]
+        ['在库数量', `${b.quantity_on_hand} ${p.unit}`],
+        ['成本价', `¥${money(b.unit_cost)}`],
+        ['入库时间', b.received_at]
       ])}
 
       <div class="banner ${st === 'expired' ? 'bad' : st === 'expiring' ? 'warn' : 'ok'}">
@@ -307,7 +307,7 @@ function stockopsCountsHtml() {
             </tr>`).join('')}</tbody>
           </table>
         </div>
-        <div class="note">盘点确认后，差异必须通过 InventoryTransaction 调整库存；当前盘点单差异为 0，随后 P05 因过期整批报损。</div>`,
+        <div class="note">盘点确认后，差异需通过库存流水调整库存；当前盘点单差异为 0，随后 P05 因过期整批报损。</div>`,
       cls: 'mt-16'
     });
   }).join('') + `<div class="mt-16">${card({
@@ -352,7 +352,7 @@ function stockopsTransfersHtml() {
             }).join('')}</tbody>
           </table>
         </div>
-        <div class="note">调拨单审批通过后，调出店与调入店分别写入 InventoryTransaction；调出/调入门店不能相同。</div>
+        <div class="note">调拨单审批通过后，调出店与调入店分别生成库存流水；调出/调入门店不能相同。</div>
         <div class="modal-foot" style="justify-content:flex-start">
           
           
@@ -387,7 +387,7 @@ function stockopsWasteHtml() {
             </tr>`).join('')}</tbody>
           </table>
         </div>
-        <div class="note">报损金额按 unit_cost × quantity 计算；本次 S01 / P05 过期整批报损 10 件，金额 ¥65.00。</div>`
+        <div class="note">报损金额按 成本价 × 数量 计算；本次 S01 / P05 过期整批报损 10 件，金额 ¥65.00。</div>`
     })}`;
 }
 
@@ -593,19 +593,19 @@ function purchaseDrawerHtml(id) {
     </div>
     <div class="drawer-body">
       ${kvGrid([
-        ['store_id', s.store_name],
-        ['supplier_id', sup.supplier_name],
-        ['order_date', po.order_date],
-        ['expected_date', po.expected_date],
-        ['created_by', employeeOf(po.created_by) ? employeeOf(po.created_by).employee_name : po.created_by],
-        ['approved_by', employeeOf(po.approved_by) ? employeeOf(po.approved_by).employee_name : po.approved_by],
-        ['status', purchaseStatusTag(po.status)],
-        ['total_amount', `¥${money(po.total_amount)}`]
+        ['门店', s.store_name],
+        ['供应商', sup.supplier_name],
+        ['下单日期', po.order_date],
+        ['预计到货', po.expected_date],
+        ['制单人', employeeOf(po.created_by) ? employeeOf(po.created_by).employee_name : po.created_by],
+        ['审批人', employeeOf(po.approved_by) ? employeeOf(po.approved_by).employee_name : po.approved_by],
+        ['状态', purchaseStatusTag(po.status)],
+        ['总金额', `¥${money(po.total_amount)}`]
       ])}
 
       <div class="banner ${prog.rate >= 100 ? 'ok' : 'warn'}">
         <span>${prog.rate >= 100 ? '✓' : '!'}</span>
-        <div>收货进度 <b>${prog.received} / ${prog.ordered}</b> 件（${prog.rate.toFixed(1)}%）。${prog.rate >= 100 ? '该订货单已全部收货并入库。' : '仍有商品未收货，到货后需生成 GoodsReceipt 与批次。'}</div>
+        <div>收货进度 <b>${prog.received} / ${prog.ordered}</b> 件（${prog.rate.toFixed(1)}%）。${prog.rate >= 100 ? '该订货单已全部收货并入库。' : '仍有商品未收货，到货后需生成收货单与批次。'}</div>
       </div>
 
       <h3 class="sec-title">订货明细 <span class="mono">${prog.items.length} 行</span></h3>
@@ -623,7 +623,7 @@ function purchaseDrawerHtml(id) {
           <div class="feed-head">${tag(r.status, 'ok', true)}<b>${r.receipt_no}</b><span class="muted tiny">${r.received_at}</span></div>
           <div class="feed-sub">${r.remark}</div>
           ${DB.goodsReceiptItems.filter(i => i.receipt_id === r.receipt_id).map(i => `<div class="feed-line">${productOf(i.product_id).product_name}<span class="mono">${i.quantity} 件 · ${i.batch_no} · 到期 ${i.expiry_date}</span>${tag(i.temperature_zone, 'info')}</div>`).join('')}
-        </div>`).join('') : `<div class="note">该订货单尚未生成收货单。收货时需写入 GoodsReceiptItem 批次信息，并同步 InventoryTransaction。</div>`}
+        </div>`).join('') : `<div class="note">该订货单尚未生成收货单。收货时需登记批次信息，并同步库存流水。</div>`}
 
       <h3 class="sec-title">关联配送</h3>
       <div class="feed-list">${deliveries.length ? deliveries.map(d => `
@@ -693,7 +693,7 @@ function settlementShiftHtml() {
             <tbody>${rows}</tbody>
           </table>
         </div>
-        <div class="note">进行中的班次尚无 closing_cash，不做差异判断；已交班 / 已对账班次必须平账。</div>`
+        <div class="note">进行中的班次尚无交班现金，不做差异判断；已交班 / 已对账班次必须平账。</div>`
     })}`;
 }
 
@@ -717,7 +717,7 @@ function settlementPaymentHtml() {
     const c = paymentCheck(o);
     return `<div class="check-line ${c.ok ? '' : 'bad'}">
       <span class="mono">${o.transaction_id}</span>
-      <span>Σ Payment ¥${money(c.sum)} · total_amount ¥${money(o.total_amount)}</span>
+      <span>支付合计 ¥${money(c.sum)} · 订单金额 ¥${money(o.total_amount)}</span>
       ${c.ok ? tag('一致', 'ok', true) : tag(`差异 ¥${money(Math.abs(c.diff))}`, 'bad', true)}
     </div>`;
   }).join('');
@@ -837,14 +837,14 @@ function shiftDrawerHtml(id) {
     </div>
     <div class="drawer-body">
       ${kvGrid([
-        ['store_id', storeOf(sh.store_id).store_name],
-        ['employee_id', emp ? `${emp.employee_name} · ${emp.employee_no}` : sh.employee_id],
-        ['start_at', sh.start_at],
-        ['end_at', sh.end_at || '进行中'],
-        ['opening_cash', `¥${money(sh.opening_cash)}`],
-        ['closing_cash', sh.closing_cash === null ? '—' : `¥${money(sh.closing_cash)}`],
-        ['deposit_amount', sh.deposit_amount === null ? '—' : `¥${money(sh.deposit_amount)}`],
-        ['status', tag(sh.status, sh.status === '已对账' ? 'ok' : sh.status === '已交班' ? 'info' : 'warn', true)]
+        ['门店', storeOf(sh.store_id).store_name],
+        ['店员', emp ? `${emp.employee_name} · ${emp.employee_no}` : sh.employee_id],
+        ['开班时间', sh.start_at],
+        ['交班时间', sh.end_at || '进行中'],
+        ['开班现金', `¥${money(sh.opening_cash)}`],
+        ['交班现金', sh.closing_cash === null ? '—' : `¥${money(sh.closing_cash)}`],
+        ['备用金', sh.deposit_amount === null ? '—' : `¥${money(sh.deposit_amount)}`],
+        ['状态', tag(sh.status, sh.status === '已对账' ? 'ok' : sh.status === '已交班' ? 'info' : 'warn', true)]
       ])}
 
       <div class="banner ${sum.diff === null ? 'info' : Math.abs(sum.diff) < 0.005 ? 'ok' : 'bad'}">
@@ -865,7 +865,7 @@ function shiftDrawerHtml(id) {
       <div class="sum-row"><span>现金收款</span><b>¥${money(sum.cash)}</b></div>
       <div class="sum-row total"><span>现金差异</span><b>${sum.diff === null ? '—' : `¥${money(sum.diff)}`}</b></div>
 
-      <div class="note">现金差异 = closing_cash − opening_cash − 现金支付合计。非现金支付不进入现金对账，但需在 Payment 中校验总额。</div>
+      <div class="note">现金差异 = 交班现金 − 开班现金 − 现金支付合计。非现金支付不进入现金对账，但需核对支付记录总额。</div>
     </div>
     <div class="drawer-foot">
       ${sh.status === '已对账' ? '<span class="muted">该班次已完成对账</span>' : `<button class="btn primary" data-action="treat-open" data-kind="shift" data-id="${sh.shift_id}">确认对账</button>`}
@@ -899,7 +899,7 @@ function renderPromotions() {
         <div class="promo-desc">${p.description}</div>
         <div class="promo-window">${p.start_at.slice(0, 16)} → ${p.end_at.slice(0, 16)}</div>
         <div class="promo-facts">
-          <div><span>scope</span><b>${p.scope}</b></div>
+          <div><span>适用范围</span><b>${p.scope}</b></div>
           <div><span>适用门店</span><b>${stores.join('、') || '全部门店'}</b></div>
           <div><span>适用商品</span><b>${products.join('、') || '全品类'}</b></div>
           <div><span>created_by</span><b>${employeeOf(p.created_by) ? employeeOf(p.created_by).employee_name : p.created_by}</b></div>

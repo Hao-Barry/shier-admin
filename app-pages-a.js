@@ -217,7 +217,7 @@ function renderDashboard() {
     }),
     kpiCard({
       label: '会员消费占比', value: '100.0%',
-      note: 'member_id NOT NULL 结构约束'
+      note: '订单必须关联会员'
     }),
     kpiCard({
       label: '低库存', value: lowCount, note: 'stock ≤ replenish_threshold',
@@ -271,7 +271,7 @@ function renderDashboard() {
     </div>
     <div class="alert-line">
       <span class="alert-ic info">P</span>
-      <div class="alert-main"><b>积分余额待核验 1 位会员</b><span>刘洋 · 无 PointsChangeLog 流水</span></div>
+      <div class="alert-main"><b>积分余额待核验 1 位会员</b><span>刘洋 · 暂无积分流水</span></div>
       <button class="link-arrow" data-action="jump-member" data-id="M005">会员 360 →</button>
     </div>
     <div class="alert-line">
@@ -346,7 +346,7 @@ function renderStores() {
       <article class="card store-card hoverable">
         <div class="store-top">
           <div>
-            <div class="store-code">${s.store_id} · STORE</div>
+            <div class="store-code">${s.store_id}</div>
             <div class="store-name">${s.store_name}</div>
           </div>
           ${tag(h.out ? `${h.out} 断货` : h.low ? `${h.low} 低库存` : '库存健康', h.out ? 'bad' : h.low ? 'warn' : 'ok', true)}
@@ -432,7 +432,7 @@ function productsListHtml() {
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <div class="pager"><span class="pager-info">共 ${list.length} 个商品 · 字段来自 Product / Inventory / SalesDetail</span></div>`;
+    <div class="pager"><span class="pager-info">共 ${list.length} 个商品</span></div>`;
 }
 
 function renderProducts() {
@@ -547,7 +547,7 @@ function lowStockTableHtml() {
         <tbody>${list}</tbody>
       </table>
     </div>
-    <div class="note">* 建议补货量 = replenish_threshold × 2 − stock_quantity，为前端计算建议，非数据库字段。当前结构无库存流水表，所有调整动作需二次确认。</div>`;
+    <div class="note">* 建议补货量 = 补货阈值 × 2 − 当前库存，仅作参考；所有调整动作需二次确认。</div>`;
 }
 
 function invRegionHtml() {
