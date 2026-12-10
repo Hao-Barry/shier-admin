@@ -28,11 +28,58 @@ const COLUMN_LABELS = {
   product_name: '商品名称', category: '品类', unit_price: '售价',
   total_amount: '订单金额', item_amount: '商品金额', discount_amount: '优惠金额',
   paid_amount: '实付金额', change_amount: '找零', order_status: '订单状态',
-  transaction_time: '交易时间', transaction_id: '订单号', member_name: '会员姓名'
+  transaction_time: '交易时间', transaction_id: '订单号', member_name: '会员姓名',
+  account_id: '账号编号', audit_id: '审计编号', hours_id: '营业时段编号',
+  before_json: '变更前内容', after_json: '变更后内容', ip: '来源地址',
+  approved_by: '审批人', arrived_at: '到货时间', batch_id: '批次编号',
+  benefits: '优惠内容', cashier_id: '收银员', category_name: '品类名称',
+  channel: '渠道', close_time: '交班时间', confirmed_at: '确认时间', confirmed_by: '确认人',
+  count_date: '盘点日期', count_id: '盘点编号', count_item_id: '盘点明细编号', count_no: '盘点单号',
+  counted_qty: '实盘数量', coupon_id: '券编号', coupon_name: '券名称', coupon_type: '券类型',
+  delivery_date: '配送日期', delivery_id: '配送编号', delivery_item_id: '配送明细编号', delivery_no: '配送单号',
+  description: '说明', discount_rate: '折扣率', effective_from: '生效起始', effective_to: '生效截止',
+  employee_id: '员工', end_at: '结束时间', entity_id: '对象编号', entity_type: '对象类型',
+  expected_date: '预计日期', face_value: '面值', from_store_id: '调出门店', is_closed: '已关账',
+  is_return: '退货', is_system: '系统内置', issued_at: '发放时间', issued_qty: '发放数量',
+  last_login_at: '最近登录', last_visit_at: '最近到访', lead_time_days: '备货天数', level_name: '等级名称',
+  line_no: '行号', member_coupon_id: '会员券编号', min_order_qty: '起订量', min_points: '最低积分',
+  min_spend: '最低消费', movement_id: '库存流水编号', open_time: '开班时间', order_date: '下单日期',
+  order_promotion_id: '订单促销编号', ordered_qty: '订购数量', original_detail_id: '原明细编号',
+  original_transaction_id: '原订单号', parent_id: '上级编号', payment_id: '支付编号',
+  payment_method: '支付方式', permission_id: '权限编号', po_item_id: '订货明细编号',
+  points_rate: '积分倍率', price: '价格', price_id: '价格编号', price_type: '价格类型',
+  promotion_id: '促销编号', promotion_name: '促销名称', promotion_type: '促销类型',
+  purchase_id: '采购编号', purchase_no: '采购单号', receipt_id: '收货编号',
+  receipt_item_id: '收货明细编号', receipt_no: '收货单号', received_at: '收货时间',
+  received_by: '收货人', received_qty: '收货数量', refund_method: '退款方式', refund_price: '退款单价',
+  requested_by: '申请人', return_detail_id: '退货明细编号', return_id: '退货编号',
+  return_no: '退货单号', return_time: '退货时间', role_name: '角色名称',
+  rule_id: '规则编号', rule_name: '规则名称', rule_type: '规则类型', safety_stock: '安全库存',
+  scope: '适用范围', settlement_type: '结算方式', shift_id: '班次编号', shift_no: '班次号',
+  sort_no: '排序号', start_at: '开始时间', subtotal: '小计', supplier_id: '供应商',
+  supply_price: '供货价', system_qty: '系统数量', tax_amount: '税额', temperature_zone: '温层',
+  to_store_id: '调入门店', total_qty: '总数量', transfer_id: '调拨编号', transfer_item_id: '调拨明细编号',
+  transfer_no: '调拨单号', transfer_time: '调拨时间', used_at: '使用时间',
+  username: '账号', valid_from: '有效起始', valid_to: '有效截止',
+  waste_amount: '报损金额', waste_id: '报损编号'
 };
 
 function colLabel(col) {
-  return col.comment || COLUMN_LABELS[col.name] || col.name;
+  return col.comment || COLUMN_LABELS[col.name] || '其他信息';
+}
+
+function zhJsonText(value) {
+  let obj;
+  try { obj = JSON.parse(value); } catch (e) { return '—'; }
+  if (obj === null || typeof obj !== 'object') return String(obj);
+  const parts = Object.keys(obj).map(k => {
+    const label = COLUMN_LABELS[k];
+    if (!label) return '';
+    let v = obj[k];
+    if (v !== null && typeof v === 'object') v = JSON.stringify(v);
+    return `${label} ${v}`;
+  }).filter(Boolean);
+  return parts.join(' · ') || '—';
 }
 
 function dataPerms(table) {
@@ -99,7 +146,8 @@ function dataPagerHtml() {
 
 function dataCellText(value) {
   if (value === null || value === undefined) return '<span class="muted">—</span>';
-  const s = String(value);
+  let s = String(value);
+  if (/^[\[{]/.test(s.trim())) s = zhJsonText(s);
   return s.length > 60 ? attr(s.slice(0, 60)) + '…' : attr(s);
 }
 
@@ -245,12 +293,12 @@ function dataFormModal(mode, row) {
       : dataFieldControl(col, initial);
     const hint = `${col.nullable ? '可空' : '必填'}${col.fk ? ' · 关联' + tableLabel(col.fk.table) : ''}`;
     const wide = ['text', 'tinytext', 'mediumtext', 'longtext', 'json'].includes(col.data_type);
-    return `<div class="form-row${wide ? ' full' : ''}"><label for="df-${attr(col.name)}">${attr(colLabel(col))}${ro ? '（主键）' : ''}</label>${control}<div class="field-hint">${attr(hint)}</div></div>`;
+    return `<div class="form-row${wide ? ' full' : ''}"><label for="df-${attr(col.name)}">${attr(colLabel(col))}${ro ? '（编号不可改）' : ''}</label>${control}<div class="field-hint">${attr(hint)}</div></div>`;
   }).join('');
   stateExtra.dataForm = { mode, table, row };
   openModal(`
     <h3>${isNew ? '新增' : '编辑'}记录 · ${attr(meta.label || table)}</h3>
-    <p class="modal-sub">${attr(table)} · ${isNew ? '填写后保存' : '修改后保存'}</p>
+    <p class="modal-sub">${attr(meta.label || '业务数据')} · ${isNew ? '填写后保存' : '修改后保存'}</p>
     <form id="dataForm" class="data-form" autocomplete="off">${fields}</form>
     <div class="modal-foot">
       <button class="btn" data-action="close-modal">取消</button>
@@ -299,7 +347,7 @@ function dataDeleteModal() {
   const ctx = stateExtra.dataForm;
   if (!ctx) return;
   const meta = tableMeta(ctx.table);
-  const pkText = meta.pk.map(k => `${k}=${ctx.row[k]}`).join('，');
+  const pkText = meta.pk.map(k => ctx.row[k]).join('，');
   openModal(`
     <h3>删除记录</h3>
     <p class="modal-sub">${attr(meta.label || ctx.table)} · ${attr(pkText)}</p>

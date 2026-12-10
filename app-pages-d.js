@@ -904,7 +904,6 @@ function renderPromotions() {
           <div><span>适用商品</span><b>${products.join('、') || '全品类'}</b></div>
           <div><span>创建人</span><b>${employeeOf(p.created_by) ? employeeOf(p.created_by).employee_name : '—'}</b></div>
         </div>
-        <div class="rule-json"><span>规则配置</span><code>${p.rule_json}</code></div>
       </article>`;
   }).join('');
 
@@ -1056,6 +1055,23 @@ function systemRolesHtml() {
 }
 
 function systemAuditHtml() {
+  const actionText = { LOGIN: '登录', CREATE: '新增', UPDATE: '修改', DELETE: '删除', WASTE: '报损', ADJUST: '库存调整', PRICE_UPDATE: '价格调整', PURCHASE_APPROVE: '采购审批' };
+  const actionLabel = a => actionText[String(a.action).toUpperCase()] || '业务操作';
+  const entityLabel = t => {
+    const label = tableLabel(t);
+    return /[\u4e00-\u9fa5]/.test(label) ? label : '业务数据';
+  };
+  const changeText = a => {
+    const parse = s => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
+    const before = parse(a.before_json);
+    const after = parse(a.after_json);
+    const keys = Object.keys(Object.assign({}, before, after));
+    const labels = keys
+      .filter(k => JSON.stringify(before[k]) !== JSON.stringify(after[k]))
+      .map(k => COLUMN_LABELS[k])
+      .filter(Boolean);
+    return labels.length ? `变更内容：${labels.join('、')}` : '变更内容已记录';
+  };
   return card({
     title: '操作审计',
     sub: '关键写操作前后快照 · 按时间倒序',
@@ -1066,13 +1082,9 @@ function systemAuditHtml() {
           return `<div class="audit-row">
             <div class="audit-ic">${icon('shield')}</div>
             <div class="audit-main">
-              <div class="audit-head"><b>${a.action}</b>${tag(a.entity_type, 'info')}<span class="mono tiny">${a.entity_id}</span></div>
-              <div class="audit-json">
-                <span class="before">${a.before_json}</span>
-                <span class="arrow">→</span>
-                <span class="after">${a.after_json}</span>
-              </div>
-              <div class="audit-meta">${emp ? emp.employee_name : a.employee_id} · ${a.ip} · ${a.created_at}</div>
+              <div class="audit-head"><b>${actionLabel(a)}</b>${tag(entityLabel(a.entity_type), 'info')}<span class="mono tiny">${a.entity_id}</span></div>
+              <div class="audit-json"><span class="muted">${changeText(a)}</span></div>
+              <div class="audit-meta">${emp ? emp.employee_name : '—'} · ${a.ip} · ${a.created_at}</div>
             </div>
           </div>`;
         }).join('')}
