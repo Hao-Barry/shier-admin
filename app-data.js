@@ -7,7 +7,7 @@ let dataLoadSeq = 0;
 const COLUMN_LABELS = {
   barcode: '条码', brand: '品牌', spec: '规格', unit: '单位', cost_price: '成本价',
   storage_type: '存放温层', is_fresh_food: '鲜食', status: '状态',
-  created_at: '创建时间', updated_at: '更新时间', category_id: '品类ID',
+  created_at: '创建时间', updated_at: '更新时间', category_id: '品类编号',
   shelf_life_hours: '保质期（小时）', store_code: '门店编码', region: '区域',
   store_type: '门店类型', open_date: '开业日期', timezone: '时区',
   employee_no: '员工编号', employee_name: '姓名', role_id: '角色', store_id: '门店',
@@ -16,6 +16,7 @@ const COLUMN_LABELS = {
   total_points: '积分', registered_store_id: '注册门店', phone: '手机号',
   address: '地址', email: '邮箱', gender: '性别', birthday: '生日',
   quantity: '数量', amount: '金额', trade_no: '交易号', paid_at: '支付时间',
+  stock_quantity: '库存数量', replenish_threshold: '补货阈值',
   remark: '备注', reason: '原因', operator_id: '操作人', reference_type: '关联类型',
   reference_id: '关联单号', created_by: '创建人', updated_by: '更新人',
   start_time: '开始时间', end_time: '结束时间', business_date: '营业日期',
@@ -24,7 +25,7 @@ const COLUMN_LABELS = {
   expiry_date: '到期日期', production_date: '生产日期', batch_no: '批次号',
   quantity_on_hand: '在库数量', unit_cost: '成本价', is_primary: '主供应商',
   contact_name: '联系人', contact_phone: '联系电话', supplier_name: '供应商名称',
-  store_name: '门店名称', member_id: '会员ID', product_id: '商品ID',
+  store_name: '门店名称', member_id: '会员编号', product_id: '商品编号',
   product_name: '商品名称', category: '品类', unit_price: '售价',
   total_amount: '订单金额', item_amount: '商品金额', discount_amount: '优惠金额',
   paid_amount: '实付金额', change_amount: '找零', order_status: '订单状态',
@@ -61,11 +62,19 @@ const COLUMN_LABELS = {
   to_store_id: '调入门店', total_qty: '总数量', transfer_id: '调拨编号', transfer_item_id: '调拨明细编号',
   transfer_no: '调拨单号', transfer_time: '调拨时间', used_at: '使用时间',
   username: '账号', valid_from: '有效起始', valid_to: '有效截止',
-  waste_amount: '报损金额', waste_id: '报损编号'
+  waste_amount: '报损金额', waste_id: '报损编号',
+  action: '操作类型', difference: '差异数量', password_hash: '登录密码'
 };
 
 function colLabel(col) {
-  return col.comment || COLUMN_LABELS[col.name] || '其他信息';
+  const raw = String(col.comment || '');
+  const cleaned = raw
+    .replace(/[（(][^）)]*(保留原字段|冗余|可空|NOT NULL|主键|外键|字段)[^）)]*[）)]/gi, '')
+    .replace(/NOT NULL/gi, '')
+    .replace(/保留原字段|展示冗余|冗余值|冗余/g, '')
+    .replace(/([一-龥])ID/g, '$1编号')
+    .trim();
+  return cleaned && !/[A-Za-z]{2,}/.test(cleaned) ? cleaned : (COLUMN_LABELS[col.name] || '其他信息');
 }
 
 function zhJsonText(value) {
@@ -291,7 +300,7 @@ function dataFormModal(mode, row) {
     const control = ro
       ? `<input class="input" type="text" value="${attr(row[col.name])}" disabled />`
       : dataFieldControl(col, initial);
-    const hint = `${col.nullable ? '可空' : '必填'}${col.fk ? ' · 关联' + tableLabel(col.fk.table) : ''}`;
+    const hint = `${col.nullable ? '选填' : '必填'}${col.fk ? ' · 关联' + tableLabel(col.fk.table) : ''}`;
     const wide = ['text', 'tinytext', 'mediumtext', 'longtext', 'json'].includes(col.data_type);
     return `<div class="form-row${wide ? ' full' : ''}"><label for="df-${attr(col.name)}">${attr(colLabel(col))}${ro ? '（编号不可改）' : ''}</label>${control}<div class="field-hint">${attr(hint)}</div></div>`;
   }).join('');
